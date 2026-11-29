@@ -3,494 +3,220 @@
 **Projeto:** FieldOps  
 **Disciplina:** GCC188 — Engenharia de Software  
 **Instituição:** Universidade Federal de Lavras — UFLA  
-**Semestre:** 2026/2  
+**Semestre:** 2026/2
 
 ## 1. Objetivo
 
-Este documento define regras objetivas que deverão ser utilizadas na escrita, revisão e análise dos requisitos do sistema **FieldOps**.
+Este documento estabelece os critérios utilizados na escrita, verificação e análise dos requisitos do sistema FieldOps.
 
-O objetivo é padronizar a especificação dos requisitos e permitir que qualquer integrante da equipe consiga verificar, de forma reproduzível, se um requisito está ou não em conformidade com o padrão adotado.
+As regras foram elaboradas com base nas orientações da disciplina e nos princípios apresentados no Capítulo 1 — Análise de Requisitos, do livro Engenharia de Software Aplicada: Fundamentos, de Rogério Magela.
 
-As regras foram elaboradas com base nas orientações da disciplina e nos princípios apresentados no **Capítulo 1 — Análise de Requisitos**, do livro *Engenharia de Software Aplicada — Fundamentos*, de Rogério Magela, especialmente nas seções referentes à **Especificação de Requisitos** e à **Análise de Requisitos**.
-
-Sempre que possível, recomendações qualitativas apresentadas no livro foram transformadas neste documento em critérios objetivos de verificação.
-
----
+O objetivo é garantir que os requisitos sejam claros, consistentes, compreensíveis, verificáveis e rastreáveis.
 
 ## 2. Padrão de Identificação
 
-### RV01 — Todo requisito deve possuir identificador único
+### RV01 — Identificação única dos requisitos
 
-Os requisitos deverão ser identificados de acordo com o seu tipo:
+Cada requisito deverá possuir um identificador único, de acordo com sua classificação:
 
-- requisitos funcionais: `RF` seguido de três algarismos;
-- requisitos não funcionais: `RNF` seguido de três algarismos.
+- Requisitos funcionais: RF seguido de três algarismos.
+- Requisitos não funcionais: NF seguido de três algarismos.
 
-Exemplos válidos:
+Exemplos válidos: RF001, RF002, NF001 e NF002.
 
-```text
-RF001
-RF002
-RF015
-RNF001
-RNF004
-```
+**Critério de verificação:**
 
-Exemplos inválidos:
-
-```text
-R1
-REQ01
-FUNC001
-NF01
-RF1
-```
-
-### Critério de verificação
-
-Um requisito será considerado conforme quando:
-
-1. possuir exatamente um identificador;
-2. o identificador seguir a expressão regular abaixo:
-
-```text
-RF[0-9]{3}
-```
-
-ou:
-
-```text
-RNF[0-9]{3}
-```
-
-3. não existir outro requisito no documento com o mesmo identificador.
-
----
+- O requisito possui um identificador único.
+- O identificador segue o padrão estabelecido.
+- Não existem requisitos distintos com o mesmo identificador.
 
 ## 3. Regras para Escrita dos Requisitos
 
-### RV02 — O título de todo requisito funcional deve iniciar com verbo no infinitivo
+### RV02 — Títulos dos requisitos funcionais
 
-O nome do requisito funcional deverá representar uma ação do sistema e começar com um verbo no infinitivo.
+O título de cada requisito funcional deverá representar uma ação do sistema e iniciar com um verbo no infinitivo.
 
 Exemplos válidos:
 
-```text
-RF001 — Autenticar Usuário
-RF002 — Cadastrar Cliente
-RF003 — Consultar Cliente
-RF004 — Alterar Cliente
-RF005 — Excluir Cliente
-```
+- Cadastrar Cliente.
+- Consultar Cliente.
+- Alterar Cliente.
+- Excluir Cliente.
 
-Exemplos inválidos:
+**Critério de verificação:**
 
-```text
-RF002 — Cadastro de Cliente
-RF003 — Consulta dos Clientes
-RF004 — Cliente Alterado
-```
+- O título começa com um verbo no infinitivo.
+- O título corresponde à funcionalidade descrita.
+- O mesmo título é utilizado no respectivo caso de uso.
 
-### Critério de verificação
+### RV03 — Singularidade dos requisitos
 
-O primeiro termo do título, depois do identificador, deverá ser um verbo no infinitivo terminado, em regra, em `-ar`, `-er` ou `-ir`.
+Conforme a seção 7.2.1 do capítulo de referência, cada requisito deverá especificar uma única funcionalidade ou restrição principal.
 
-Além disso, o mesmo título deverá ser utilizado sem alteração no respectivo caso de uso.
+Operações que envolvam diferentes entidades ou componentes poderão constituir um único requisito quando representarem uma mesma operação de negócio.
 
----
+**Critério de verificação:**
 
-### RV03 — Cada requisito deve especificar somente uma ação principal
+- O requisito apresenta uma única finalidade principal.
+- Não reúne funcionalidades independentes que deveriam ser especificadas separadamente.
 
-A seção 7.2.1 do capítulo de referência orienta a definir somente um requisito por vez.
+### RV04 — Ausência de ambiguidade
 
-Por isso, cada requisito do FieldOps deverá representar apenas uma funcionalidade ou restrição principal.
+Conforme as seções 7.2.2 e 7.3.3 do capítulo de referência, deverão ser evitadas palavras e expressões que introduzam ambiguidade, subjetividade ou múltiplas interpretações.
 
-Exemplo válido:
+Expressões como “geralmente”, “frequentemente”, “aproximadamente”, “rápido”, “amigável” e “quando possível” deverão ser analisadas considerando o contexto em que são utilizadas.
 
-```text
-RF002 — Cadastrar Cliente
+A utilização de conjunções, como “e” e “ou”, será admitida quando não comprometer a clareza, a singularidade ou a verificabilidade do requisito.
 
-O sistema deve permitir o cadastro de clientes da empresa.
-```
+**Critério de verificação:**
 
-Exemplo inválido:
+- A descrição permite uma interpretação inequívoca.
+- Não apresenta condições subjetivas ou indefinidas.
+- As conjunções não são utilizadas para reunir funcionalidades independentes.
 
-```text
-O sistema deve permitir cadastrar clientes e enviar uma mensagem
-ao cliente após o cadastro.
-```
+### RV05 — Concisão das descrições
 
-Nesse caso, existem duas ações diferentes:
+Conforme a seção 7.2.3 do capítulo de referência, as descrições dos requisitos deverão evitar frases excessivamente extensas.
 
-1. cadastrar cliente;
-2. enviar mensagem.
+As descrições deverão ser objetivas, compreensíveis e livres de redundâncias. Informações complementares serão admitidas quando necessárias para estabelecer condições, restrições ou critérios de verificação.
 
-Elas deverão ser especificadas separadamente.
+**Critério de verificação:**
 
-### Critério de verificação
+- A descrição apresenta as informações necessárias para compreender o requisito.
+- Não contém informações desnecessárias ou redundantes.
+- Sua extensão não compromete a compreensão.
 
-A descrição principal do requisito:
+### RV06 — Vocabulário do projeto
 
-- deverá conter apenas uma ação principal executada pelo sistema;
-- não poderá utilizar `e` ou `ou` para juntar duas funcionalidades independentes;
-- se a frase puder ser dividida em duas funcionalidades que possam ser implementadas ou testadas separadamente, deverão existir dois requisitos.
+Conforme a seção 7.2.4 do capítulo de referência, deverá ser utilizado um vocabulário fechado, garantindo que os termos empregados na especificação possuam significado consistente.
 
----
+Os termos específicos do domínio deverão estar definidos no glossário, no dicionário do projeto ou no próprio documento de requisitos.
 
-### RV04 — Palavras que introduzem ambiguidade não deverão ser utilizadas
+**Critério de verificação:**
 
-A seção 7.2.2 do capítulo de referência apresenta palavras que devem ser evitadas durante a especificação dos requisitos.
-
-No FieldOps, fica proibido utilizar na descrição dos requisitos os seguintes termos ou expressões:
-
-```text
-e
-ou
-somente se
-exceto
-se necessário
-mas
-contudo
-entretanto
-usualmente
-geralmente
-frequentemente
-tipicamente
-amigável
-versátil
-flexível
-aproximadamente
-tão logo quanto possível
-talvez
-provavelmente
-```
-
-Também deverão ser evitadas expressões equivalentes que produzam o mesmo tipo de indefinição, como:
-
-```text
-rápido
-adequado
-fácil
-eficiente
-quando possível
-se possível
-normalmente
-```
-
-### Critério de verificação
-
-Durante a revisão, será feita uma busca textual pela lista acima.
-
-Caso alguma dessas expressões esteja presente no requisito, ele será marcado como **não conforme** e deverá ser reescrito com uma condição objetiva.
-
-Exemplo inválido:
-
-```text
-O sistema deve carregar o dashboard rapidamente.
-```
-
-Exemplo válido:
-
-```text
-O sistema deve exibir o conteúdo principal do dashboard
-em até 3 segundos.
-```
-
----
-
-### RV05 — A descrição principal de um requisito terá no máximo 30 palavras
-
-A seção 7.2.3 do capítulo de referência recomenda evitar frases grandes.
-
-Para tornar essa orientação verificável no FieldOps, foi adotado um limite quantitativo.
-
-### Critério de verificação
-
-A frase principal utilizada para especificar um requisito deverá possuir **no máximo 30 palavras**.
-
-Não entram nessa contagem:
-
-- identificador;
-- título;
-- pré-condições;
-- fluxos principal e alternativos;
-- regras de negócio;
-- observações;
-- critérios de aceitação.
-
-Caso a descrição ultrapasse 30 palavras, deverá ser simplificada ou dividida em requisitos diferentes quando houver mais de uma responsabilidade envolvida.
-
----
-
-### RV06 — Todo termo específico do domínio deverá pertencer ao vocabulário definido do projeto
-
-A seção 7.2.4 do capítulo de referência recomenda utilizar um vocabulário fechado e manter um glossário de termos.
-
-No FieldOps, termos de negócio utilizados nos requisitos deverão possuir significado único.
-
-Exemplos de termos do domínio:
-
-```text
-Empresa
-Cliente
-Técnico
-Serviço
-Ordem de Serviço
-Local de Atendimento
-Ativo
-Administrador
-```
-
-### Critério de verificação
-
-Um termo específico do domínio poderá ser utilizado em um requisito somente quando:
-
-1. estiver definido no glossário/dicionário do projeto; ou
-2. for definido no próprio documento antes de sua primeira utilização.
-
-Siglas também deverão ser descritas em sua primeira ocorrência ou constar no glossário.
-
-Exemplo inválido:
-
-```text
-O sistema deve permitir que o dispatcher atribua uma OS ao field agent.
-```
-
-se `dispatcher`, `OS` e `field agent` não estiverem definidos.
-
-Exemplo válido:
-
-```text
-O sistema deve permitir que o Administrador atribua uma Ordem de Serviço a um Técnico.
-```
-
----
+- Os termos específicos possuem significado definido na documentação.
+- Um mesmo termo mantém seu significado ao longo da especificação.
+- Siglas e acrônimos estão definidos no glossário ou em sua primeira ocorrência.
 
 ## 4. Regras de Qualidade e Análise
 
-### RV07 — Todo requisito não funcional deverá possuir um critério mensurável
+### RV07 — Mensurabilidade dos requisitos não funcionais
 
-O capítulo apresenta a **verificabilidade** como uma característica necessária para a qualidade de uma especificação.
+Conforme a seção 7.3.4 do capítulo de referência e as orientações da disciplina, os requisitos não funcionais deverão apresentar critérios objetivos que permitam verificar seu atendimento.
 
-Por isso, requisitos não funcionais relacionados a características mensuráveis deverão apresentar valores objetivos.
+Quando aplicável, deverão ser estabelecidos valores numéricos, unidades de medida, versões de tecnologias e condições de verificação.
 
-Exemplo inválido:
+**Critério de verificação:**
 
-```text
-RNF001 — O sistema deve ser rápido.
-```
+- O requisito apresenta condições objetivas de verificação.
+- São estabelecidos valores e unidades de medida, quando aplicáveis.
+- As versões das tecnologias são especificadas quando necessárias.
+- É possível determinar se o requisito foi ou não atendido.
 
-Exemplo válido:
+### RV08 — Identificação da fonte
 
-```text
-RNF001 — O sistema deve responder às operações de consulta
-em até 2 segundos para 95% das requisições realizadas durante o teste.
-```
+Conforme as seções 5.3 e 7.3.8 do capítulo de referência, cada requisito deverá possuir sua origem identificada.
 
-### Critério de verificação
+A origem poderá corresponder a uma necessidade do usuário, regra de negócio, orientação da disciplina ou decisão de especificação do projeto.
 
-Um RNF que trate de desempenho, disponibilidade, capacidade, tempo, tamanho, compatibilidade ou outra característica mensurável deverá conter:
+**Critério de verificação:**
 
-1. um valor numérico;
-2. uma unidade ou escala de medida, quando aplicável;
-3. a condição em que o valor será verificado.
+- Cada requisito possui o atributo Fonte preenchido.
+- A origem informada corresponde à origem efetiva do requisito.
 
-Exemplos:
+### RV09 — Rastreabilidade com casos de uso
 
-```text
-2 segundos
-99,0% de disponibilidade mensal
-até 100 usuários simultâneos
-360 px a 1920 px de largura
-```
+Cada requisito funcional deverá possuir um caso de uso correspondente, conforme as orientações da disciplina.
 
-Não serão aceitos isoladamente termos como:
+O nome do caso de uso deverá corresponder ao título do requisito funcional, permitindo sua identificação inequívoca.
 
-```text
-rápido
-seguro
-amigável
-eficiente
-alta disponibilidade
-boa usabilidade
-```
+**Critério de verificação:**
 
----
+- Existe um caso de uso correspondente ao requisito funcional.
+- O nome do caso de uso corresponde ao título do requisito.
+- O caso de uso está associado a pelo menos um ator autorizado.
 
-### RV08 — Todo requisito deverá possuir origem identificada
+### RV10 — Rastreabilidade com o backlog
 
-O capítulo apresenta `Fonte` como atributo utilizado na documentação e análise de requisitos.
+Conforme a seção 7.3.9 do capítulo de referência e as orientações da disciplina, deverá ser possível rastrear os requisitos até as tarefas relacionadas ao seu desenvolvimento.
 
-Para manter a rastreabilidade, todo requisito deverá informar de onde surgiu.
+As issues do GitHub relacionadas diretamente aos requisitos deverão apresentar seus respectivos identificadores no título.
 
-### Critério de verificação
+Um requisito poderá estar associado a uma ou mais tarefas do backlog.
 
-Cada requisito deverá possuir um campo `Fonte` preenchido.
+**Critério de verificação:**
 
-O campo não poderá ser vazio e deverá identificar pelo menos uma origem, por exemplo:
-
-```text
-Cliente
-Administrador
-Técnico
-Regra de negócio
-Professor da disciplina
-Documento de contexto do produto
-```
-
-Exemplo:
-
-```text
-Fonte: Administrador da empresa
-```
-
----
-
-### RV09 — Todo requisito funcional deverá ser rastreável até um caso de uso
-
-Para que a especificação seja rastreável, cada requisito funcional deverá possuir um caso de uso correspondente.
-
-### Critério de verificação
-
-Para cada `RFxxx` deverão existir:
-
-1. um caso de uso com o mesmo identificador;
-2. um caso de uso com nome idêntico ao título do requisito;
-3. pelo menos um ator associado ao caso de uso.
-
-Exemplo:
-
-```text
-RF002 — Cadastrar Cliente
-```
-
-deverá aparecer no diagrama como:
-
-```text
-Cadastrar Cliente
-```
-
-associado a pelo menos um ator autorizado.
-
----
-
-### RV10 — Todo requisito utilizado no desenvolvimento deverá ser rastreável no backlog
-
-Cada tarefa de implementação deverá indicar qual requisito está sendo atendido.
-
-### Critério de verificação
-
-Toda issue ou tarefa do backlog relacionada à implementação de requisito deverá possuir o identificador do requisito em seu título.
-
-Exemplos:
-
-```text
-RF002 - Cadastrar Cliente - Banco de Dados
-RF002 - Cadastrar Cliente - Backend
-RF002 - Cadastrar Cliente - Frontend
-RF002 - Cadastrar Cliente - Teste
-```
-
-Uma tarefa de implementação sem `RFxxx` ou `RNFxxx`, quando relacionada diretamente a um requisito, será considerada sem rastreabilidade.
-
----
+- O requisito possui tarefas correspondentes no backlog.
+- As tarefas relacionadas apresentam o identificador RF ou NF em seus títulos.
+- É possível estabelecer a correspondência entre o requisito e as tarefas relacionadas.
 
 ## 5. Checklist de Verificação
 
-Antes que um requisito seja considerado aprovado, deverá ser analisado utilizando o checklist abaixo.
-
-| ID | Verificação | Conforme |
+| ID | Critério de verificação | Conforme |
 |---|---|---|
-| RV01 | Possui identificador único no padrão `RFxxx` ou `RNFxxx`? | ☐ |
-| RV02 | Se for RF, o título inicia com verbo no infinitivo? | ☐ |
-| RV03 | Especifica somente uma ação ou restrição principal? | ☐ |
-| RV04 | Não possui palavras ou expressões proibidas? | ☐ |
-| RV05 | A descrição principal possui no máximo 30 palavras? | ☐ |
-| RV06 | Todos os termos específicos pertencem ao vocabulário do projeto? | ☐ |
-| RV07 | Se for RNF mensurável, contém valor, unidade e condição de verificação? | ☐ |
-| RV08 | Possui fonte/origem identificada? | ☐ |
-| RV09 | Se for RF, possui caso de uso correspondente e ligado a ator? | ☐ |
-| RV10 | As tarefas relacionadas possuem o identificador do requisito no backlog? | ☐ |
+| RV01 | Possui identificador único no padrão estabelecido? | ☐ |
+| RV02 | Se funcional, possui título iniciado por verbo no infinitivo e correspondente ao caso de uso? | ☐ |
+| RV03 | Especifica uma única funcionalidade ou restrição principal? | ☐ |
+| RV04 | Possui descrição clara e sem ambiguidade? | ☐ |
+| RV05 | Possui descrição objetiva, concisa e livre de redundâncias? | ☐ |
+| RV06 | Utiliza termos definidos no vocabulário do projeto? | ☐ |
+| RV07 | Se não funcional, possui critérios objetivos e mensuráveis? | ☐ |
+| RV08 | Possui fonte identificada? | ☐ |
+| RV09 | Se funcional, possui caso de uso correspondente e associado a ator? | ☐ |
+| RV10 | Possui rastreabilidade com as tarefas do backlog? | ☐ |
 
-O requisito somente será considerado **aprovado** quando todas as regras aplicáveis forem marcadas como conformes.
+## 6. Procedimento de Revisão
 
----
+A avaliação dos requisitos deverá ser realizada individualmente, considerando as regras aplicáveis a cada requisito.
 
-## 6. Exemplo de Aplicação das Regras
+Para cada requisito, deverão ser realizadas as seguintes atividades:
 
-### Requisito inicialmente escrito
+1. Identificar o requisito a ser avaliado.
+2. Aplicar os critérios de verificação pertinentes.
+3. Registrar os resultados da avaliação.
+4. Identificar e documentar as não conformidades encontradas.
+5. Propor ações corretivas.
+6. Realizar uma nova avaliação após as correções.
 
-```text
-O sistema deve permitir que o administrador cadastre clientes
-e normalmente envie uma mensagem rapidamente após o cadastro.
-```
+Os resultados deverão ser registrados em um relatório de avaliação dos requisitos.
 
-Problemas identificados:
+Cada critério poderá receber uma das seguintes classificações:
 
-- contém mais de uma ação;
-- utiliza a palavra `e`;
-- utiliza `normalmente`;
-- utiliza `rapidamente`;
-- mistura cadastro de cliente com envio de mensagem.
+- C — Conforme.
+- NC — Não conforme.
+- NA — Não aplicável.
+- P — Verificação pendente.
 
-### Requisitos corrigidos
+A aprovação definitiva do requisito dependerá do atendimento aos critérios aplicáveis.
 
-```text
-RF002 — Cadastrar Cliente
+## 7. Histórico de Revisão
 
-O sistema deve permitir ao Administrador cadastrar um Cliente.
-```
+Em 29/11/2026, os critérios de verificação foram revisados para adequar o padrão do projeto às orientações da disciplina e à bibliografia utilizada.
 
-Caso o envio de mensagem faça parte do escopo:
+As principais alterações foram:
 
-```text
-RF017 — Enviar Confirmação de Cadastro
+- RV01: padronização dos identificadores não funcionais com o prefixo NF.
+- RV04: substituição da proibição absoluta de palavras pela análise contextual de possíveis ambiguidades.
+- RV05: substituição do limite fixo de palavras pela avaliação da concisão e compreensão da descrição.
+- RV09: utilização da correspondência entre os nomes dos requisitos e dos casos de uso, sem obrigatoriedade de repetição do identificador no diagrama.
+- RV10: adequação da nomenclatura dos requisitos não funcionais ao padrão NF.
 
-O sistema deve enviar uma confirmação após o cadastro do Cliente.
-```
+As alterações preservam os princípios de qualidade, verificabilidade e rastreabilidade apresentados na bibliografia e nas orientações da disciplina.
 
-Se houver um requisito de desempenho relacionado ao envio:
+## 8. Referência
 
-```text
-RNF005 — Tempo de Envio da Confirmação
+MAGELA, Rogério. **Engenharia de Software Aplicada: Fundamentos.** Alta Books. Capítulo 1 — Análise de Requisitos.
 
-O sistema deve iniciar o envio da confirmação em até 5 segundos
-após a conclusão do cadastro.
-```
+Seções utilizadas:
 
----
-
-## 7. Procedimento de Revisão
-
-A revisão dos requisitos deverá ocorrer antes de uma versão do documento ser considerada baseline.
-
-Para cada requisito, o revisor deverá:
-
-1. localizar o requisito pelo identificador;
-2. aplicar as regras RV01 a RV10 que forem pertinentes;
-3. registrar cada item como conforme ou não conforme;
-4. corrigir os requisitos não conformes;
-5. executar novamente a verificação após as correções;
-6. considerar aprovado somente o requisito que atender a todos os critérios aplicáveis.
-
-Os resultados da verificação poderão ser registrados em uma tabela específica no documento de requisitos ou em arquivo separado dentro da documentação do projeto.
-
----
-
-## 8. Referência Utilizada
-
-MAGELA, Rogério. **Engenharia de Software Aplicada: Fundamentos**. Capítulo 1 — Análise de Requisitos.
-
-Foram utilizadas principalmente as orientações apresentadas nas seções:
-
-- **7.2 — Especificação de Requisitos**;
-- **7.2.1 — Defina somente um requisito por vez**;
-- **7.2.2 — Evite as palavras**;
-- **7.2.3 — Evite frases grandes**;
-- **7.2.4 — Utilize um vocabulário fechado**;
-- **7.2.5 — Mantenha uma estrutura hierárquica dos requisitos**;
-- **7.2.6 — Para cada novo requisito, atualize seus atributos**;
-- **7.3 — Análise de Requisitos**;
-- critérios de requisito correto, completo, não ambíguo, verificável, consistente, modificável e rastreável apresentados na seção de análise.
-
-Os limites quantitativos e mecanismos automáticos descritos neste documento, como o máximo de 30 palavras, são regras operacionais adotadas especificamente pelo projeto FieldOps para tornar as recomendações do livro objetivamente verificáveis.
+- 5.3 — Fonte.
+- 7.2 — Especificação de Requisitos.
+- 7.2.1 — Defina somente um requisito por vez.
+- 7.2.2 — Evite as palavras.
+- 7.2.3 — Evite frases grandes.
+- 7.2.4 — Utilize um vocabulário fechado.
+- 7.3 — Análise de Requisitos.
+- 7.3.3 — Especificação sem Ambiguidade.
+- 7.3.4 — Especificação Verificável.
+- 7.3.8 — Especificação Rastreável (para trás).
+- 7.3.9 — Especificação Rastreável (para frente).
