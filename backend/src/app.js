@@ -5,6 +5,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 
 import { testConnection } from './database/connection.js';
+import { errorMiddleware } from './middlewares/errorMiddleware.js';
 
 const app = express();
 
@@ -35,5 +36,8 @@ app.get('/api/health', async (req, res) => {
     });
   }
 });
+
+// Tratamento centralizado de erros.
+app.use(errorMiddleware);
 
 export default app;
