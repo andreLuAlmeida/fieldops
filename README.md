@@ -180,11 +180,111 @@ As portas e demais configurações serão registradas nesta documentação após
 
 ### 3.5 Controle de Versão
 
-O projeto utiliza Git e GitHub para controle de versão.
+O FieldOps utiliza Git e GitHub para controle de versão,
+gerenciamento de tarefas e rastreabilidade dos requisitos.
 
-Durante o desenvolvimento deverão ser realizados commits pequenos e frequentes, evitando acumular diversas alterações diferentes em um único commit.
+#### 3.5.1 Organização das branches
 
-As regras completas de branches, commits, pull requests e organização do repositório serão documentadas durante as próximas etapas do projeto.
+| Branch | Finalidade |
+|---|---|
+| `main` | Versão principal e estável do sistema. |
+| `feat/*` | Desenvolvimento de funcionalidades. |
+| `fix/*` | Correção de defeitos. |
+| `docs/*` | Atualização de documentação. |
+| `test/*` | Desenvolvimento de testes. |
+| `refactor/*` | Reestruturação de código. |
+| `chore/*` | Configuração e manutenção do projeto. |
+
+As branches deverão ser criadas a partir da main atualizada.
+As alterações deverão ser integradas por Pull Requests.
+
+#### 3.5.2 Padrão de commits
+
+As mensagens deverão seguir o padrão:
+
+`tipo(escopo): descrição da alteração`
+
+| Tipo | Finalidade |
+|---|---|
+| feat | Nova funcionalidade. |
+| fix | Correção de defeito. |
+| docs | Alteração de documentação. |
+| test | Criação ou alteração de testes. |
+| refactor | Reestruturação de código. |
+| style | Alteração de formatação. |
+| chore | Manutenção e configuração. |
+| build | Alteração de dependências ou compilação. |
+
+Exemplos:
+
+- `feat(clientes): implementar RF005 cadastrar cliente`
+- `fix(ordens): corrigir conflito de agenda`
+- `docs(uml): adicionar diagramas de sequencia`
+- `test(clientes): verificar validacao de CPF`
+
+Os commits deverão ser pequenos, objetivos e frequentes.
+Quando aplicável, deverão identificar os requisitos relacionados.
+
+#### 3.5.3 Fluxo de desenvolvimento
+
+1. Selecionar uma tarefa no backlog da Sprint.
+2. Mover a tarefa para Desenvolvendo no Kanban.
+3. Atualizar a branch main.
+4. Criar uma branch específica para a atividade.
+5. Implementar e realizar commits incrementais.
+6. Mover a tarefa para Teste de Sistema.
+7. Executar as verificações e testes aplicáveis.
+8. Criar um Pull Request.
+9. Integrar as alterações à main após a verificação.
+10. Mover a tarefa para Finalizado.
+
+#### 3.5.4 Pull Requests
+
+Os Pull Requests deverão conter:
+
+- Título objetivo.
+- Descrição das alterações realizadas.
+- Referência às issues e aos requisitos relacionados.
+- Informações sobre verificações e testes realizados.
+
+Eventuais conflitos deverão ser resolvidos antes da integração.
+
+#### 3.5.5 Organização dos arquivos
+
+| Diretório | Conteúdo |
+|---|---|
+| `frontend/` | Código-fonte da interface web. |
+| `backend/` | Código-fonte da API e regras de negócio. |
+| `Requisitos/` | Documentação de requisitos. |
+| `Diagramas/` | Diagramas UML e arquivos editáveis. |
+| `Padroes-Adotados/` | Normas e padrões de desenvolvimento. |
+| `tests/` | Testes automatizados do sistema. |
+
+Os documentos deverão possuir nomes descritivos.
+Preferencialmente, os nomes dos arquivos de documentação
+não deverão conter espaços ou caracteres acentuados.
+
+#### 3.5.6 Arquivos ignorados
+
+O arquivo `.gitignore` deverá impedir o versionamento de:
+
+- Dependências instaladas.
+- Credenciais e variáveis de ambiente privadas.
+- Arquivos temporários.
+- Logs.
+- Resultados de compilação.
+- Relatórios de testes gerados automaticamente.
+
+Arquivos `.env.example` poderão ser versionados,
+desde que não contenham informações sensíveis.
+
+#### 3.5.7 Tags e releases
+
+As versões e baselines do projeto deverão ser identificadas
+por tags Git e publicadas utilizando GitHub Releases.
+
+Cada release deverá possuir notas descrevendo as funcionalidades,
+correções e documentos disponibilizados.
 
 ---
 

@@ -28,3 +28,28 @@ Thumbs.db
 # Temporary files
 *.tmp
 *.bak
+
+# Astah temporary files
+*.asta.bak
+*.asta.lock
+*.asta~
+
+# TypeScript and cache
+*.tsbuildinfo
+.cache/
+.vite/
+
+# Playwright
+playwright-report/
+test-results/
+playwright/.cache/
+playwright/.auth/
+
+# Database backups
+*.dump
+*.backup
+*.sql.gz
+
+# Private keys
+*.pem
+*.key
