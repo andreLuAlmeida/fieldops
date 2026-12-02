@@ -474,3 +474,13 @@ As próximas etapas incluem:
 - implementação do backend;
 - implementação do frontend;
 - implementação dos testes automatizados.
+
+---
+
+## 9. Padrões de Desenvolvimento
+
+Os padrões adotados no desenvolvimento do FieldOps
+estão documentados nos seguintes arquivos:
+
+- [Regras de verificação e análise de requisitos](Padroes-Adotados/Regras-de-Verificacao-e-Analise-de-Requisitos.md)
+- [Boas práticas de codificação](Padroes-Adotados/Boas-Praticas-de-Codificacao.md)
