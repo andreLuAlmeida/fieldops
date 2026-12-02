@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import jwt from 'jsonwebtoken';
+import { randomUUID } from 'node:crypto';
 
 const JWT_SECRET = process.env.JWT_SECRET;
 const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '8h';
@@ -17,6 +18,7 @@ export function generateToken(usuario) {
     JWT_SECRET,
     {
       subject: usuario.id,
+      jwtid: randomUUID(),
       expiresIn: JWT_EXPIRES_IN,
       algorithm: 'HS256',
     }

@@ -1,0 +1,11 @@
+CREATE TABLE IF NOT EXISTS sessoes (
+  id UUID PRIMARY KEY,
+  usuario_id UUID NOT NULL
+    REFERENCES usuarios(id) ON DELETE CASCADE,
+  expira_em TIMESTAMPTZ NOT NULL,
+  criado_em TIMESTAMPTZ NOT NULL
+    DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_sessoes_usuario
+  ON sessoes(usuario_id);
