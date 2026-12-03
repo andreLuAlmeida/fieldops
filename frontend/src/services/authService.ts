@@ -1,3 +1,6 @@
+// Responsável pela autenticação, gerenciamento da sessão
+// e comunicação com os endpoints de segurança do backend.
+
 import { mockCompanies, mockUsers } from '../mocks/auth'
 
 import type {
@@ -5,167 +8,253 @@ import type {
   User,
   MockUser,
   CompanyRegistration,
+  UserRole,
 } from '../types/auth'
 
+import {
+  apiRequest,
+  getToken,
+  setToken,
+  removeToken,
+} from './api'
+
 const USERS_KEY = 'fieldops:users'
-const COMPANIES_KEY = 'fieldops:companies'
-const SESSION_KEY = 'fieldops:session'
+const USER_KEY = 'fieldops:authenticated-user'
+const COMPANY_KEY = 'fieldops:authenticated-company'
+
+// Estrutura do usuário retornado pela API.
+interface ApiUser {
+  id: string
+  empresaId: string
+  nome: string
+  email: string
+  perfil: UserRole
+  ativo: boolean
+  avatarUrl?: string | null
+}
+
+// Estrutura da empresa retornada pela API.
+interface ApiCompany {
+  id: string
+  nome: string
+  cnpj: string
+}
+
+// Estrutura da sessão autenticada.
+interface ApiSession {
+  usuario: ApiUser
+  empresa: ApiCompany
+}
+
+interface ApiLogin extends ApiSession {
+  token: string
+}
 
 function readStorage<T>(key: string, fallback: T): T {
   try {
     const value = localStorage.getItem(key)
-    return value ? JSON.parse(value) as T : fallback
+
+    return value
+      ? JSON.parse(value) as T
+      : fallback
   } catch {
     return fallback
   }
 }
 
+// Compatibilidade temporária com os módulos da Sprint 3.
 export function getUsers(): MockUser[] {
   return readStorage(USERS_KEY, mockUsers)
 }
 
-export function getCompanies(): Company[] {
-  return readStorage(COMPANIES_KEY, mockCompanies)
-}
-
 export function saveUsers(users: MockUser[]) {
-  localStorage.setItem(USERS_KEY, JSON.stringify(users))
+  localStorage.setItem(
+    USERS_KEY,
+    JSON.stringify(users),
+  )
 }
 
-function publicUser(user: MockUser): User {
+export function getCompanies(): Company[] {
+  const value = sessionStorage.getItem(COMPANY_KEY)
+
+  return value
+    ? [JSON.parse(value) as Company]
+    : mockCompanies
+}
+
+// Converter o usuário da API para o formato do frontend.
+function mapUser(usuario: ApiUser): User {
+  const avatar = localStorage.getItem(
+    `fieldops:avatar:${usuario.id}`,
+  )
+
   return {
-    id: user.id,
-    companyId: user.companyId,
-    name: user.name,
-    email: user.email,
-    role: user.role,
-    active: user.active,
-    avatar: user.avatar,
+    id: usuario.id,
+    companyId: usuario.empresaId,
+    name: usuario.nome,
+    email: usuario.email,
+    role: usuario.perfil,
+    active: usuario.ativo,
+    avatar: avatar ?? usuario.avatarUrl ?? undefined,
   }
 }
 
-export function login(email: string, password: string): User {
-  const user = getUsers().find(
-    (item) =>
-      item.email.toLowerCase() === email.trim().toLowerCase()
-      && item.password === password,
-  )
-
-  if (!user) {
-    throw new Error('E-mail ou senha inválidos.')
-  }
-
-  if (!user.active) {
-    throw new Error('Esta conta está inativa.')
-  }
-
-  sessionStorage.setItem(SESSION_KEY, user.id)
-
-  return publicUser(user)
-}
-
-export function getSession(): User | null {
-  const userId = sessionStorage.getItem(SESSION_KEY)
-
-  const user = getUsers().find(
-    (item) => item.id === userId && item.active,
-  )
-
-  return user ? publicUser(user) : null
-}
-
-export function logout() {
-  sessionStorage.removeItem(SESSION_KEY)
-}
-
-export function registerCompany(data: CompanyRegistration) {
-  const users = getUsers()
-  const companies = getCompanies()
-
-  if (
-    users.some(
-      (user) => user.email.toLowerCase() ===
-        data.email.trim().toLowerCase(),
-    )
-  ) {
-    throw new Error('Este e-mail já está cadastrado.')
-  }
-
-  const cnpj = data.cnpj.replace(/\D/g, '')
-
-  if (
-    companies.some(
-      (company) => company.cnpj.replace(/\D/g, '') === cnpj,
-    )
-  ) {
-    throw new Error('Este CNPJ já está cadastrado.')
-  }
+// Armazenar os dados públicos da sessão.
+function saveSession(data: ApiSession): User {
+  const user = mapUser(data.usuario)
 
   const company: Company = {
-    id: crypto.randomUUID(),
-    name: data.companyName.trim(),
-    cnpj: data.cnpj,
-    phone: data.phone,
+    id: data.empresa.id,
+    name: data.empresa.nome,
+    cnpj: data.empresa.cnpj,
+    phone: '',
   }
 
-  const admin: MockUser = {
-    id: crypto.randomUUID(),
-    companyId: company.id,
-    name: data.adminName.trim(),
-    email: data.email.trim().toLowerCase(),
-    password: data.password,
-    role: 'ADMIN',
-    active: true,
-  }
-
-  localStorage.setItem(
-    COMPANIES_KEY,
-    JSON.stringify([...companies, company]),
+  sessionStorage.setItem(
+    USER_KEY,
+    JSON.stringify(user),
   )
 
-  saveUsers([...users, admin])
+  sessionStorage.setItem(
+    COMPANY_KEY,
+    JSON.stringify(company),
+  )
+
+  return user
 }
 
-export function changePassword(
+function clearSession() {
+  removeToken()
+
+  sessionStorage.removeItem(USER_KEY)
+  sessionStorage.removeItem(COMPANY_KEY)
+  sessionStorage.removeItem('fieldops:session')
+}
+
+// RF002: autenticar usuário através da API REST.
+export async function login(
+  email: string,
+  password: string,
+): Promise<User> {
+  const data = await apiRequest<ApiLogin>('/auth/login', {
+    method: 'POST',
+    body: JSON.stringify({
+      email,
+      senha: password,
+    }),
+  })
+
+  setToken(data.token)
+
+  return saveSession(data)
+}
+
+// Recuperar os dados locais da sessão.
+export function getSession(): User | null {
+  if (!getToken()) return null
+
+  try {
+    const value = sessionStorage.getItem(USER_KEY)
+
+    return value
+      ? JSON.parse(value) as User
+      : null
+  } catch {
+    return null
+  }
+}
+
+// Validar a sessão diretamente no backend.
+export async function validateSession(): Promise<User | null> {
+  if (!getToken()) return null
+
+  try {
+    const data = await apiRequest<ApiSession>(
+      '/auth/sessao',
+    )
+
+    return saveSession(data)
+
+  } catch {
+    clearSession()
+
+    return null
+  }
+}
+
+// RF003: revogar a sessão no servidor.
+export async function logout(): Promise<void> {
+  if (getToken()) {
+    await apiRequest<void>('/auth/logout', {
+      method: 'POST',
+    })
+  }
+
+  clearSession()
+}
+
+// RF001: cadastrar empresa e administrador.
+export async function registerCompany(
+  data: CompanyRegistration,
+): Promise<void> {
+  await apiRequest('/empresas', {
+    method: 'POST',
+    body: JSON.stringify({
+      nomeEmpresa: data.companyName,
+      cnpj: data.cnpj,
+      nomeAdministrador: data.adminName,
+      email: data.email,
+      senha: data.password,
+    }),
+  })
+}
+
+// RF004: alterar senha e invalidar a sessão atual.
+export async function changePassword(
   userId: string,
   currentPassword: string,
   newPassword: string,
-) {
-  const users = getUsers()
-  const user = users.find((item) => item.id === userId)
-
-  if (!user || user.password !== currentPassword) {
-    throw new Error('A senha atual está incorreta.')
+): Promise<void> {
+  if (getSession()?.id !== userId) {
+    throw new Error('Operação não autorizada.')
   }
 
-  if (newPassword.length < 8) {
-    throw new Error('A senha deve ter pelo menos oito caracteres.')
-  }
+  await apiRequest('/auth/senha', {
+    method: 'PUT',
+    body: JSON.stringify({
+      senhaAtual: currentPassword,
+      novaSenha: newPassword,
+    }),
+  })
 
-  if (currentPassword === newPassword) {
-    throw new Error('A nova senha deve ser diferente da atual.')
-  }
-
-  saveUsers(
-    users.map((item) =>
-      item.id === userId
-        ? { ...item, password: newPassword }
-        : item,
-    ),
-  )
+  clearSession()
 }
 
+// Preferência visual armazenada localmente.
 export function updateAvatar(
   userId: string,
   avatar?: string,
 ) {
-  saveUsers(
-    getUsers().map((user) =>
-      user.id === userId
-        ? { ...user, avatar }
-        : user,
-    ),
+  const user = getSession()
+
+  if (!user || user.id !== userId) {
+    throw new Error('Operação não autorizada.')
+  }
+
+  const key = `fieldops:avatar:${userId}`
+
+  if (avatar) {
+    localStorage.setItem(key, avatar)
+  } else {
+    localStorage.removeItem(key)
+  }
+
+  const updated = { ...user, avatar }
+
+  sessionStorage.setItem(
+    USER_KEY,
+    JSON.stringify(updated),
   )
 
-  return getSession()
+  return updated
 }

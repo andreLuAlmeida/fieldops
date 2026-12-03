@@ -1,42 +1,53 @@
-import { mockServices } from '../mocks/services'
-import type { Service, ServiceInput } from '../types/service'
+
+// Responsável pela comunicação com a API de serviços
+// e pela conversão dos dados do catálogo.
+
+import type {
+  Service,
+  ServiceInput,
+} from '../types/service'
+
+import { apiRequest } from './api'
 import { getSession } from './authService'
 
-const STORAGE_KEY = 'fieldops:services'
+interface ApiService {
+  id: string
+  empresaId: string
+  nome: string
+  descricao: string | null
+  duracaoMinutos: number
+  valorReferencia: number
+}
 
-function requireAdmin() {
+let cachedServices: Service[] = []
+
+function mapService(data: ApiService): Service {
+  return {
+    id: data.id,
+    companyId: data.empresaId,
+    name: data.nome,
+    description: data.descricao ?? '',
+    durationMinutes: data.duracaoMinutos,
+    referencePrice: data.valorReferencia,
+  }
+}
+
+// Compatibilidade temporária com o módulo de ordens.
+export function getServices(): Service[] {
   const user = getSession()
 
   if (!user || user.role !== 'ADMIN') {
     throw new Error('Operação não autorizada.')
   }
 
-  return user
-}
-
-function readServices(): Service[] {
-  try {
-    const data = localStorage.getItem(STORAGE_KEY)
-
-    return data
-      ? JSON.parse(data) as Service[]
-      : mockServices
-  } catch {
-    return mockServices
-  }
-}
-
-export function getServices(): Service[] {
-  const user = requireAdmin()
-
-  return readServices().filter(
-    (item) => item.companyId === user.companyId,
+  return cachedServices.filter(
+    item => item.companyId === user.companyId,
   )
 }
 
 export function getService(id: string): Service {
   const service = getServices().find(
-    (item) => item.id === id,
+    item => item.id === id,
   )
 
   if (!service) {
@@ -46,49 +57,48 @@ export function getService(id: string): Service {
   return service
 }
 
-export function createService(data: ServiceInput): Service {
-  const user = requireAdmin()
-  const name = data.name.trim()
-
-  if (!name) {
-    throw new Error('Informe o nome do serviço.')
-  }
-
-  if (
-    !Number.isInteger(data.durationMinutes) ||
-    data.durationMinutes <= 0
-  ) {
-    throw new Error('Informe uma duração válida em minutos.')
-  }
-
-  if (
-    !Number.isFinite(data.referencePrice) ||
-    data.referencePrice < 0
-  ) {
-    throw new Error('Informe um valor de referência válido.')
-  }
-
-  const duplicate = getServices().some(
-    (item) => item.name.toLowerCase() === name.toLowerCase(),
+export async function fetchServices(): Promise<Service[]> {
+  const data = await apiRequest<ApiService[]>(
+    '/servicos',
   )
 
-  if (duplicate) {
-    throw new Error('Já existe um serviço com este nome.')
-  }
+  cachedServices = data.map(mapService)
 
-  const service: Service = {
-    ...data,
-    name,
-    description: data.description.trim(),
-    referencePrice: Math.round(data.referencePrice * 100) / 100,
-    id: crypto.randomUUID(),
-    companyId: user.companyId,
-  }
+  return cachedServices
+}
 
-  localStorage.setItem(
-    STORAGE_KEY,
-    JSON.stringify([...readServices(), service]),
+export async function fetchService(
+  id: string,
+): Promise<Service> {
+  const data = await apiRequest<ApiService>(
+    `/servicos/${id}`,
   )
+
+  return mapService(data)
+}
+
+export async function createService(
+  data: ServiceInput,
+): Promise<Service> {
+  const result = await apiRequest<ApiService>(
+    '/servicos',
+    {
+      method: 'POST',
+      body: JSON.stringify({
+        nome: data.name,
+        descricao: data.description,
+        duracaoMinutos: data.durationMinutes,
+        valorReferencia: data.referencePrice,
+      }),
+    },
+  )
+
+  const service = mapService(result)
+
+  cachedServices = [
+    ...cachedServices,
+    service,
+  ]
 
   return service
 }

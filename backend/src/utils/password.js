@@ -1,0 +1,12 @@
+import bcrypt from 'bcrypt';
+
+const SALT_ROUNDS = 12;
+
+// NF004: armazenar senhas utilizando hash bcrypt.
+export async function hashPassword(password) {
+  return bcrypt.hash(password, SALT_ROUNDS);
+}
+
+export async function comparePassword(password, passwordHash) {
+  return bcrypt.compare(password, passwordHash);
+}

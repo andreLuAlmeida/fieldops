@@ -1,3 +1,7 @@
+
+// Responsável por disponibilizar o contexto de autenticação
+// aos componentes da aplicação.
+
 import { useContext } from 'react'
 import { AuthContext } from '../contexts/AuthContext'
 

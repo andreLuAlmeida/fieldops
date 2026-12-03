@@ -1,6 +1,11 @@
-import { useState } from 'react'
+
+// Responsável pelos formulários de cadastro e alteração
+// de clientes e pela integração com a API REST.
+
+import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+
 import {
   ArrowLeft,
   UserRound,
@@ -17,10 +22,13 @@ import { Input } from '../../components/ui/Input'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { Feedback } from '../../components/ui/Feedback'
 
-import type { Client, ClientInput } from '../../types/client'
+import type {
+  Client,
+  ClientInput,
+} from '../../types/client'
 
 import {
-  getClient,
+  fetchClient,
   createClient,
   updateClient,
 } from '../../services/clientService'
@@ -43,7 +51,6 @@ type Field = keyof ClientInput
 
 function ClientForm({ client }: { client?: Client }) {
   const navigate = useNavigate()
-
   const editing = Boolean(client)
 
   const [form, setForm] = useState<ClientInput>(() =>
@@ -60,6 +67,7 @@ function ClientForm({ client }: { client?: Client }) {
     useState<Partial<Record<Field, string>>>({})
 
   const [message, setMessage] = useState('')
+  const [pending, setPending] = useState(false)
 
   function update(field: Field, value: string) {
     setForm((previous) => ({
@@ -75,8 +83,13 @@ function ClientForm({ client }: { client?: Client }) {
     setMessage('')
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  // RF005 e RF007: cadastrar ou alterar cliente.
+  async function handleSubmit(
+    event: FormEvent<HTMLFormElement>,
+  ) {
     event.preventDefault()
+
+    if (pending) return
 
     const nextErrors: Partial<Record<Field, string>> = {}
 
@@ -92,12 +105,15 @@ function ClientForm({ client }: { client?: Client }) {
       nextErrors.document = 'Informe um CNPJ válido.'
     }
 
-    if (!validEmail(form.email)) {
+    if (
+      form.email.trim() &&
+      !validEmail(form.email.trim())
+    ) {
       nextErrors.email = 'Informe um e-mail válido.'
     }
 
-    if (!form.phone.trim()) {
-      nextErrors.phone = 'Informe o telefone.'
+    if (form.phone.length > 20) {
+      nextErrors.phone = 'Informe um telefone válido.'
     }
 
     setErrors(nextErrors)
@@ -105,11 +121,13 @@ function ClientForm({ client }: { client?: Client }) {
 
     if (Object.keys(nextErrors).length) return
 
+    setPending(true)
+
     try {
       if (client) {
-        updateClient(client.id, form)
+        await updateClient(client.id, form)
       } else {
-        createClient(form)
+        await createClient(form)
       }
 
       navigate('/admin/clientes', {
@@ -120,12 +138,16 @@ function ClientForm({ client }: { client?: Client }) {
             : 'Cliente cadastrado com sucesso!',
         },
       })
+
     } catch (error) {
       setMessage(
         error instanceof Error
           ? error.message
           : 'Não foi possível salvar o cliente.',
       )
+
+    } finally {
+      setPending(false)
     }
   }
 
@@ -160,10 +182,13 @@ function ClientForm({ client }: { client?: Client }) {
 
         <h2 className="border-b border-border pb-4
           font-semibold text-primary">
+
           Dados cadastrais
+
         </h2>
 
         <div>
+
           <p className="mb-3 text-sm font-medium">
             Tipo de pessoa
           </p>
@@ -171,14 +196,22 @@ function ClientForm({ client }: { client?: Client }) {
           <div className="grid gap-3 sm:grid-cols-2">
 
             {([
-              { value: 'PF', label: 'Pessoa física', icon: UserRound },
-              { value: 'PJ', label: 'Pessoa jurídica', icon: Building2 },
+              {
+                value: 'PF',
+                label: 'Pessoa física',
+                icon: UserRound,
+              },
+              {
+                value: 'PJ',
+                label: 'Pessoa jurídica',
+                icon: Building2,
+              },
             ] as const).map(({ value, label, icon: Icon }) => (
 
               <button
                 key={value}
                 type="button"
-                disabled={editing}
+                disabled={editing || pending}
                 aria-pressed={form.type === value}
                 onClick={() => {
                   setForm((previous) => ({
@@ -227,7 +260,9 @@ function ClientForm({ client }: { client?: Client }) {
         <div className="grid gap-5 md:grid-cols-2">
 
           <Input
-            label={form.type === 'PF' ? 'Nome completo' : 'Razão social'}
+            label={form.type === 'PF'
+              ? 'Nome completo'
+              : 'Razão social'}
             icon={
               form.type === 'PF'
                 ? <UserRound size={18} />
@@ -235,7 +270,8 @@ function ClientForm({ client }: { client?: Client }) {
             }
             value={form.name}
             error={errors.name}
-            onChange={(event) => update('name', event.target.value)}
+            onChange={(event) =>
+              update('name', event.target.value)}
             required
           />
 
@@ -249,7 +285,8 @@ function ClientForm({ client }: { client?: Client }) {
             icon={<IdCard size={18} />}
             value={form.document}
             error={errors.document}
-            onChange={(event) => update('document', event.target.value)}
+            onChange={(event) =>
+              update('document', event.target.value)}
             required
           />
 
@@ -259,8 +296,8 @@ function ClientForm({ client }: { client?: Client }) {
             icon={<Mail size={18} />}
             value={form.email}
             error={errors.email}
-            onChange={(event) => update('email', event.target.value)}
-            required
+            onChange={(event) =>
+              update('email', event.target.value)}
           />
 
           <Input
@@ -269,8 +306,8 @@ function ClientForm({ client }: { client?: Client }) {
             icon={<Phone size={18} />}
             value={form.phone}
             error={errors.phone}
-            onChange={(event) => update('phone', event.target.value)}
-            required
+            onChange={(event) =>
+              update('phone', event.target.value)}
           />
 
         </div>
@@ -281,34 +318,77 @@ function ClientForm({ client }: { client?: Client }) {
           border-t border-border pt-5">
 
           <Button
+            type="button"
             variant="ghost"
+            disabled={pending}
             onClick={() => navigate('/admin/clientes')}
           >
             Cancelar
           </Button>
 
-          <Button type="submit" icon={<Save size={18} />}>
-            {editing ? 'Salvar alterações' : 'Cadastrar cliente'}
+          <Button
+            type="submit"
+            icon={<Save size={18} />}
+            disabled={pending}
+          >
+            {pending
+              ? 'Salvando...'
+              : editing
+                ? 'Salvar alterações'
+                : 'Cadastrar cliente'}
           </Button>
 
         </div>
+
       </form>
     </div>
   )
 }
 
-export function ClientFormPage() {
-  const { id } = useParams()
+// Carregar os dados necessários para editar um cliente.
+function EditClientForm({ id }: { id: string }) {
+  const [client, setClient] = useState<Client | null>(null)
+  const [error, setError] = useState('')
+  const [loading, setLoading] = useState(true)
 
-  let client: Client | undefined
+  useEffect(() => {
+    let active = true
 
-  try {
-    client = id ? getClient(id) : undefined
-  } catch {
+    fetchClient(id)
+      .then((data) => {
+        if (active) setClient(data)
+      })
+      .catch((error: unknown) => {
+        if (active) {
+          setError(
+            error instanceof Error
+              ? error.message
+              : 'Cliente não encontrado.',
+          )
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+
+    return () => {
+      active = false
+    }
+  }, [id])
+
+  if (loading) {
+    return (
+      <p className="p-10 text-center text-muted">
+        Carregando cliente...
+      </p>
+    )
+  }
+
+  if (!client) {
     return (
       <div className="space-y-4">
         <Feedback
-          message="Cliente não encontrado."
+          message={error || 'Cliente não encontrado.'}
           type="error"
         />
 
@@ -319,5 +399,13 @@ export function ClientFormPage() {
     )
   }
 
-  return <ClientForm key={id ?? 'new'} client={client} />
+  return <ClientForm key={client.id} client={client} />
+}
+
+export function ClientFormPage() {
+  const { id } = useParams()
+
+  return id
+    ? <EditClientForm key={id} id={id} />
+    : <ClientForm key="new" />
 }
