@@ -10,6 +10,7 @@ import authRoutes from './routes/authRoutes.js';
 import clienteRoutes from './routes/clienteRoutes.js';
 import tecnicoRoutes from './routes/tecnicoRoutes.js';
 import servicoRoutes from './routes/servicoRoutes.js';
+import ordemServicoRoutes from './routes/ordemServicoRoutes.js';
 
 import { errorMiddleware } from './middlewares/errorMiddleware.js';
 
@@ -49,6 +50,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/clientes', clienteRoutes);
 app.use('/api/tecnicos', tecnicoRoutes);
 app.use('/api/servicos', servicoRoutes);
+app.use('/api/ordens', ordemServicoRoutes);
 
 // Tratamento de rotas inexistentes.
 app.use((req, res) => {
