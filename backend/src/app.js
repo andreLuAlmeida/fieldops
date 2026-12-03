@@ -8,6 +8,7 @@ import { testConnection } from './database/connection.js';
 
 import empresaRoutes from './routes/empresaRoutes.js';
 import authRoutes from './routes/authRoutes.js';
+import clienteRoutes from './routes/clienteRoutes.js';
 
 import { errorMiddleware } from './middlewares/errorMiddleware.js';
 
@@ -44,6 +45,7 @@ app.get('/api/health', async (req, res) => {
 // Rotas da aplicação.
 app.use('/api/empresas', empresaRoutes);
 app.use('/api/auth', authRoutes);
+app.use('/api/clientes', clienteRoutes);
 
 // Tratamento de rotas inexistentes.
 app.use((req, res) => {
