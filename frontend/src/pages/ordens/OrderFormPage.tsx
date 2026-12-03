@@ -1,6 +1,10 @@
-import { useState } from 'react'
+// Responsável pelos formulários de cadastro
+// e alteração do CRUD composto de ordens de serviço.
+
+import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+
 import {
   ArrowLeft, ClipboardList, ListChecks,
   CalendarClock, MapPin, Plus, Trash2, Save, Info,
@@ -11,9 +15,9 @@ import { Input } from '../../components/ui/Input'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { Feedback } from '../../components/ui/Feedback'
 
-import { getClients } from '../../services/clientService'
-import { getTechnicians } from '../../services/technicianService'
-import { getServices } from '../../services/catalogService'
+import { fetchClients } from '../../services/clientService'
+import { fetchTechnicians } from '../../services/technicianService'
+import { fetchServices } from '../../services/catalogService'
 
 import {
   getOrder, createOrder, updateOrder,
@@ -33,13 +37,18 @@ const selectStyle =
 function OrderForm({ order }: { order?: OrderDetails }) {
   const navigate = useNavigate()
 
-  const [clients] = useState(getClients)
+  const [clients, setClients] =
+    useState<Awaited<ReturnType<typeof fetchClients>>>([])
 
-  const [technicians] = useState(
-    () => getTechnicians().filter((item) => item.active),
-  )
+  const [technicians, setTechnicians] =
+    useState<Awaited<ReturnType<typeof fetchTechnicians>>>([])
 
-  const [services] = useState(getServices)
+  const [services, setServices] =
+    useState<Awaited<ReturnType<typeof fetchServices>>>([])
+
+  const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState('')
+  const [saving, setSaving] = useState(false)
 
   const [form, setForm] = useState<OrderInput>(() => ({
     clientId: order?.clientId ?? '',
@@ -57,6 +66,47 @@ function OrderForm({ order }: { order?: OrderDetails }) {
 
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [message, setMessage] = useState('')
+
+  // RN049 e RN051: carregar os registros da empresa
+  // e disponibilizar somente técnicos ativos.
+  useEffect(() => {
+    let active = true
+
+    Promise.all([
+      fetchClients(),
+      fetchTechnicians(),
+      fetchServices(),
+    ])
+      .then(([clientsData, techniciansData, servicesData]) => {
+        if (active) {
+          setClients(clientsData)
+
+          setTechnicians(
+            techniciansData.filter(item => item.active),
+          )
+
+          setServices(servicesData)
+        }
+      })
+      .catch(error => {
+        if (active) {
+          setLoadError(
+            error instanceof Error
+              ? error.message
+              : 'Não foi possível carregar os dados.',
+          )
+        }
+      })
+      .finally(() => {
+        if (active) {
+          setLoading(false)
+        }
+      })
+
+    return () => {
+      active = false
+    }
+  }, [])
 
   function update(
     key: Exclude<keyof OrderInput, 'items'>,
@@ -115,14 +165,17 @@ function OrderForm({ order }: { order?: OrderDetails }) {
     setMessage('')
   }
 
+  // Calcular o total utilizando centavos inteiros.
   const total = form.items.reduce(
     (sum, item) =>
       sum + Math.round(item.unitPrice * 100) * item.quantity,
     0,
   ) / 100
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+
+    if (saving || loading || loadError) return
 
     const next: Record<string, string> = {}
 
@@ -134,8 +187,11 @@ function OrderForm({ order }: { order?: OrderDetails }) {
       next.address = 'Informe o endereço.'
     }
 
-    if (!form.technicianId) {
-      next.technicianId = 'Selecione um técnico.'
+    if (
+      !form.technicianId ||
+      !technicians.some(item => item.id === form.technicianId)
+    ) {
+      next.technicianId = 'Selecione um técnico ativo.'
     }
 
     if (!form.start) {
@@ -146,10 +202,12 @@ function OrderForm({ order }: { order?: OrderDetails }) {
       next.end = 'Informe o horário final.'
     }
 
+    // RN051: o horário final deve ser posterior ao inicial.
     if (form.start && form.end && form.end <= form.start) {
       next.end = 'O horário final deve ser posterior ao inicial.'
     }
 
+    // RN050: a ordem deve possuir pelo menos um item.
     if (!form.items.length) {
       next.items = 'Adicione pelo menos um item.'
     }
@@ -159,8 +217,13 @@ function OrderForm({ order }: { order?: OrderDetails }) {
         next[`quantity-${index}`] = 'Informe um inteiro positivo.'
       }
 
-      if (!Number.isFinite(item.unitPrice) || item.unitPrice < 0) {
-        next[`price-${index}`] = 'Informe um valor não negativo.'
+      if (
+        !Number.isFinite(item.unitPrice) ||
+        item.unitPrice < 0 ||
+        Number(item.unitPrice.toFixed(2)) !== item.unitPrice
+      ) {
+        next[`price-${index}`] =
+          'Informe um valor não negativo com até duas casas decimais.'
       }
     })
 
@@ -169,10 +232,13 @@ function OrderForm({ order }: { order?: OrderDetails }) {
 
     if (Object.keys(next).length) return
 
+    setSaving(true)
+
     try {
+      // RF013 e RF015: cadastrar ou alterar pela API.
       const saved = order
-        ? updateOrder(order.id, form)
-        : createOrder(form)
+        ? await updateOrder(order.id, form)
+        : await createOrder(form)
 
       navigate(`/admin/ordens/${saved.id}`, {
         replace: true,
@@ -182,13 +248,35 @@ function OrderForm({ order }: { order?: OrderDetails }) {
             : 'Ordem de serviço cadastrada com sucesso!',
         },
       })
+
     } catch (error) {
       setMessage(
         error instanceof Error
           ? error.message
           : 'Não foi possível salvar a ordem.',
       )
+
+    } finally {
+      setSaving(false)
     }
+  }
+
+  if (loading || loadError) {
+    return (
+      <div className="space-y-4">
+
+        <Feedback message={loadError} type="error" />
+
+        {loading && (
+          <p>Carregando dados do formulário...</p>
+        )}
+
+        <Link to="/admin/ordens" className="text-primary">
+          Voltar à listagem
+        </Link>
+
+      </div>
+    )
   }
 
   return (
@@ -203,7 +291,9 @@ function OrderForm({ order }: { order?: OrderDetails }) {
       </Link>
 
       <PageHeader
-        title={order ? 'Alterar ordem de serviço' : 'Nova ordem de serviço'}
+        title={order
+          ? 'Alterar ordem de serviço'
+          : 'Nova ordem de serviço'}
         description="Organize os serviços e o agendamento do atendimento."
         icon={<ClipboardList size={28} />}
       />
@@ -222,6 +312,7 @@ function OrderForm({ order }: { order?: OrderDetails }) {
           <div className="grid gap-5 md:grid-cols-2">
 
             <div className="space-y-1.5">
+
               <label htmlFor="client" className="text-sm font-medium">
                 Cliente *
               </label>
@@ -232,7 +323,9 @@ function OrderForm({ order }: { order?: OrderDetails }) {
                 required
                 aria-invalid={Boolean(errors.clientId)}
                 onChange={(e) => update('clientId', e.target.value)}
-                className={`${selectStyle} ${errors.clientId ? 'border-danger' : ''}`}
+                className={`${selectStyle} ${errors.clientId
+                  ? 'border-danger'
+                  : ''}`}
               >
                 <option value="">Selecione o cliente</option>
 
@@ -241,9 +334,12 @@ function OrderForm({ order }: { order?: OrderDetails }) {
                     {item.name}
                   </option>
                 ))}
+
               </select>
 
-              <p className="text-xs text-danger">{errors.clientId}</p>
+              <p className="text-xs text-danger">
+                {errors.clientId}
+              </p>
 
               {!clients.length && (
                 <Link
@@ -253,6 +349,7 @@ function OrderForm({ order }: { order?: OrderDetails }) {
                   Cadastre um cliente primeiro.
                 </Link>
               )}
+
             </div>
 
             <Input
@@ -299,7 +396,7 @@ function OrderForm({ order }: { order?: OrderDetails }) {
             <Button
               variant="secondary"
               icon={<Plus size={18} />}
-              disabled={!services.length}
+              disabled={!services.length || saving}
               onClick={addItem}
             >
               Adicionar item
@@ -370,7 +467,9 @@ function OrderForm({ order }: { order?: OrderDetails }) {
                   type="number"
                   min={1}
                   step={1}
-                  value={Number.isNaN(item.quantity) ? '' : item.quantity}
+                  value={Number.isNaN(item.quantity)
+                    ? ''
+                    : item.quantity}
                   error={errors[`quantity-${index}`]}
                   onChange={(e) => changeItem(index, {
                     quantity: e.target.valueAsNumber,
@@ -387,7 +486,9 @@ function OrderForm({ order }: { order?: OrderDetails }) {
                   type="number"
                   min={0}
                   step="0.01"
-                  value={Number.isNaN(item.unitPrice) ? '' : item.unitPrice}
+                  value={Number.isNaN(item.unitPrice)
+                    ? ''
+                    : item.unitPrice}
                   error={errors[`price-${index}`]}
                   onChange={(e) => changeItem(index, {
                     unitPrice: e.target.valueAsNumber,
@@ -413,6 +514,7 @@ function OrderForm({ order }: { order?: OrderDetails }) {
                   type="button"
                   aria-label={`Remover item ${index + 1}`}
                   title="Remover item"
+                  disabled={saving}
                   onClick={() => removeItem(index)}
                   className="rounded p-2 text-danger hover:bg-red-100"
                 >
@@ -457,7 +559,10 @@ function OrderForm({ order }: { order?: OrderDetails }) {
 
             <div className="space-y-1.5">
 
-              <label htmlFor="technician" className="text-sm font-medium">
+              <label
+                htmlFor="technician"
+                className="text-sm font-medium"
+              >
                 Técnico *
               </label>
 
@@ -467,7 +572,9 @@ function OrderForm({ order }: { order?: OrderDetails }) {
                 required
                 aria-invalid={Boolean(errors.technicianId)}
                 onChange={(e) => update('technicianId', e.target.value)}
-                className={`${selectStyle} ${errors.technicianId ? 'border-danger' : ''}`}
+                className={`${selectStyle} ${errors.technicianId
+                  ? 'border-danger'
+                  : ''}`}
               >
                 <option value="">Selecione um técnico</option>
 
@@ -476,6 +583,7 @@ function OrderForm({ order }: { order?: OrderDetails }) {
                     {item.name}
                   </option>
                 ))}
+
               </select>
 
               <p className="text-xs text-danger">
@@ -521,46 +629,96 @@ function OrderForm({ order }: { order?: OrderDetails }) {
 
           <Button
             variant="ghost"
+            disabled={saving}
             onClick={() => navigate('/admin/ordens')}
           >
             Cancelar
           </Button>
 
-          <Button type="submit" icon={<Save size={18} />}>
-            {order ? 'Salvar alterações' : 'Cadastrar ordem'}
+          <Button
+            type="submit"
+            icon={<Save size={18} />}
+            disabled={saving || loading}
+          >
+            {saving
+              ? 'Salvando...'
+              : order
+                ? 'Salvar alterações'
+                : 'Cadastrar ordem'}
           </Button>
 
         </div>
 
       </form>
+
     </div>
   )
 }
 
+// Responsável por carregar a ordem existente
+// antes de disponibilizar o formulário de edição.
 export function OrderFormPage() {
   const { id } = useParams()
 
-  let order: OrderDetails | undefined
+  return <OrderFormLoader key={id ?? 'new'} id={id} />
+}
 
-  try {
-    order = id ? getOrder(id) : undefined
+function OrderFormLoader({ id }: { id?: string }) {
+  const [order, setOrder] =
+    useState<OrderDetails | undefined>(undefined)
 
-    if (order && order.status !== 'Agendada') {
-      throw new Error(
-        'Somente ordens agendadas podem ser alteradas.',
-      )
+  const [loading, setLoading] = useState(Boolean(id))
+  const [message, setMessage] = useState('')
+
+  useEffect(() => {
+    if (!id) return
+
+    let active = true
+
+    getOrder(id)
+      .then(data => {
+        // RN056: somente ordens agendadas podem ser alteradas.
+        if (data.status !== 'Agendada') {
+          throw new Error(
+            'Somente ordens agendadas podem ser alteradas.',
+          )
+        }
+
+        if (active) {
+          setOrder(data)
+        }
+      })
+      .catch(error => {
+        if (active) {
+          setMessage(
+            error instanceof Error
+              ? error.message
+              : 'Ordem não encontrada.',
+          )
+        }
+      })
+      .finally(() => {
+        if (active) {
+          setLoading(false)
+        }
+      })
+
+    return () => {
+      active = false
     }
-  } catch (error) {
+  }, [id])
+
+  if (loading) {
+    return <p>Carregando ordem...</p>
+  }
+
+  if (id && (!order || message)) {
     return (
       <div className="space-y-4">
 
         <Feedback
           type="error"
-          message={
-            error instanceof Error
-              ? error.message
-              : 'Ordem não encontrada.'
-          }
+          message={message || 'Ordem não encontrada.'}
         />
 
         <Link to="/admin/ordens" className="text-primary">
@@ -571,5 +729,5 @@ export function OrderFormPage() {
     )
   }
 
-  return <OrderForm key={id ?? 'new'} order={order} />
+  return <OrderForm order={order} />
 }

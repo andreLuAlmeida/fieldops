@@ -1,5 +1,6 @@
 import { useFlashSuccess } from '../../hooks/useFlashSuccess'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import type { OrderDetails } from '../../types/order'
 import { useNavigate } from 'react-router-dom'
 import {
   ClipboardList, Search, Plus, Eye, CalendarClock,
@@ -16,6 +17,9 @@ import {
   formatDateTime,
 } from '../../utils/formatters'
 
+// Responsável pela listagem e filtragem
+// das ordens conforme o perfil autenticado.
+
 export function OrderListPage() {
   const { user } = useAuth()
   const navigate = useNavigate()
@@ -24,10 +28,31 @@ export function OrderListPage() {
   const admin = user?.role === 'ADMIN'
   const base = admin ? '/admin/ordens' : '/tecnico/ordens'
 
-  const [orders] = useState(getOrders)
+  const [orders, setOrders] = useState<OrderDetails[]>([])
+  const [loading, setLoading] = useState(true)
+  const [message, setMessage] = useState('')
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState('ALL')
   const [technician, setTechnician] = useState('ALL')
+
+  useEffect(() => {
+    let active = true
+    
+    getOrders()
+      .then(data => {
+        if (active) setOrders(data)
+      })
+      .catch(error => {
+        if (active) setMessage(error.message)
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+    
+    return () => {
+      active = false
+    }
+  }, [])
 
   const technicians = Array.from(
     new Map(orders.map((order) => [
@@ -72,6 +97,12 @@ export function OrderListPage() {
         message={flashSuccess}
         type="success"
       />
+
+      {loading && (
+        <p className="text-sm text-muted">
+          Carregando ordens...
+        </p>
+      )}
 
       <section className="overflow-hidden rounded-xl
         border border-border bg-white shadow-sm">
@@ -178,7 +209,7 @@ export function OrderListPage() {
           </table>
         </div>
 
-        {!filtered.length && (
+        {!loading && !message && !filtered.length && (
           <div className="flex flex-col items-center py-14 text-center">
             <div className="rounded-full bg-primary-soft p-4 text-primary">
               <ClipboardList size={32} />
