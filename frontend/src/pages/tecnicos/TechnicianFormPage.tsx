@@ -17,6 +17,7 @@ import { validEmail } from '../../utils/validators'
 
 type Field = keyof TechnicianInput
 
+// Responsável pelo formulário de cadastro de técnicos.
 export function TechnicianFormPage() {
   const navigate = useNavigate()
 
@@ -31,6 +32,7 @@ export function TechnicianFormPage() {
     useState<Partial<Record<Field, string>>>({})
 
   const [message, setMessage] = useState('')
+  const [saving, setSaving] = useState(false)
   const [visible, setVisible] = useState(false)
 
   function update(field: Field, value: string) {
@@ -39,35 +41,39 @@ export function TechnicianFormPage() {
     setMessage('')
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-
+  
+    if (saving) return
+  
     const nextErrors: Partial<Record<Field, string>> = {}
-
+  
     if (!form.name.trim()) {
       nextErrors.name = 'Informe o nome completo.'
     }
-
+  
     if (!form.phone.trim()) {
       nextErrors.phone = 'Informe o telefone.'
     }
-
+  
     if (!validEmail(form.email)) {
       nextErrors.email = 'Informe um e-mail válido.'
     }
-
+  
     if (form.password.length < 8) {
       nextErrors.password = 'Informe pelo menos oito caracteres.'
     }
-
+  
     setErrors(nextErrors)
     setMessage('')
-
+  
     if (Object.keys(nextErrors).length) return
-
+  
+    setSaving(true)
+  
     try {
-      createTechnician(form)
-
+      await createTechnician(form)
+  
       navigate('/admin/tecnicos', {
         replace: true,
         state: {
@@ -80,6 +86,8 @@ export function TechnicianFormPage() {
           ? error.message
           : 'Não foi possível cadastrar o técnico.',
       )
+    } finally {
+      setSaving(false)
     }
   }
 
@@ -181,8 +189,8 @@ export function TechnicianFormPage() {
             onClick={() => navigate('/admin/tecnicos')}>
             Cancelar
           </Button>
-          <Button type="submit" icon={<Save size={18} />}>
-            Cadastrar técnico
+          <Button type="submit" icon={<Save size={18} />} disabled={saving}>
+            {saving ? 'Cadastrando...' : 'Cadastrar técnico'}
           </Button>
         </div>
       </form>

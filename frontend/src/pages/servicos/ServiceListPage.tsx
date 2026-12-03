@@ -1,5 +1,5 @@
 import { useFlashSuccess } from '../../hooks/useFlashSuccess'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Wrench, Plus, Search, Eye, Clock } from 'lucide-react'
 
@@ -7,18 +7,47 @@ import { Button } from '../../components/ui/Button'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { Feedback } from '../../components/ui/Feedback'
 
-import { getServices } from '../../services/catalogService'
+import { fetchServices } from '../../services/catalogService'
+import type { Service } from '../../types/service'
 import {
   formatCurrency,
   formatDuration,
 } from '../../utils/formatters'
 
+// Responsável pela listagem e filtragem do catálogo de serviços.
 export function ServiceListPage() {
   const navigate = useNavigate()
   const flashSuccess = useFlashSuccess()
 
-  const [services] = useState(getServices)
+  const [services, setServices] = useState<Service[]>([])
+  const [loading, setLoading] = useState(true)
+  const [message, setMessage] = useState('')
   const [search, setSearch] = useState('')
+
+  useEffect(() => {
+    let active = true
+
+    fetchServices()
+      .then(data => {
+        if (active) {
+          setServices(data)
+        }
+      })
+      .catch(error => {
+        if (active) {
+          setMessage(error.message)
+        }
+      })
+      .finally(() => {
+        if (active) {
+          setLoading(false)
+        }
+      })
+
+    return () => {
+      active = false
+    }
+  }, [])
 
   const filtered = services.filter((item) => {
     const query = search.trim().toLowerCase()
@@ -47,6 +76,14 @@ export function ServiceListPage() {
         message={flashSuccess}
         type="success"
       />
+
+      <Feedback message={message} type="error" />
+            
+      {loading && (
+        <p className="text-sm text-muted">
+          Carregando serviços...
+        </p>
+      )}
 
       <section className="overflow-hidden rounded-xl border
         border-border bg-white shadow-sm">
@@ -126,7 +163,7 @@ export function ServiceListPage() {
           </table>
         </div>
 
-        {filtered.length === 0 && (
+        {!loading && !message && filtered.length === 0 && (
           <div className="flex flex-col items-center py-14 text-center">
             <div className="rounded-full bg-primary-soft
               p-4 text-primary">

@@ -1,67 +1,55 @@
-import { mockTechnicians } from '../mocks/technicians'
+
+// Responsável pela comunicação com a API de técnicos
+// e pela conversão dos dados para o formato do frontend.
+
 import type {
   Technician,
   TechnicianInput,
 } from '../types/technician'
-import type { MockUser } from '../types/auth'
 
-import {
-  getSession,
-  getUsers,
-  saveUsers,
-} from './authService'
+import { apiRequest } from './api'
+import { getSession } from './authService'
 
-import { validEmail } from '../utils/validators'
+interface ApiTechnician {
+  id: string
+  usuarioId: string
+  empresaId: string
+  nome: string
+  email: string
+  telefone: string | null
+  ativo: boolean
+}
 
-const STORAGE_KEY = 'fieldops:technicians'
+let cachedTechnicians: Technician[] = []
 
-function requireAdmin() {
+function mapTechnician(data: ApiTechnician): Technician {
+  return {
+    id: data.id,
+    userId: data.usuarioId,
+    companyId: data.empresaId,
+    name: data.nome,
+    email: data.email,
+    phone: data.telefone ?? '',
+    active: data.ativo,
+  }
+}
+
+// Compatibilidade temporária com o módulo de ordens.
+export function getTechnicians(): Technician[] {
   const user = getSession()
 
   if (!user || user.role !== 'ADMIN') {
     throw new Error('Operação não autorizada.')
   }
 
-  return user
-}
-
-function readTechnicians(): Technician[] {
-  try {
-    const data = localStorage.getItem(STORAGE_KEY)
-
-    return data
-      ? JSON.parse(data) as Technician[]
-      : mockTechnicians
-  } catch {
-    return mockTechnicians
-  }
-}
-
-function saveTechnicians(technicians: Technician[]) {
-  localStorage.setItem(
-    STORAGE_KEY,
-    JSON.stringify(technicians),
+  return cachedTechnicians.filter(
+    item => item.companyId === user.companyId,
   )
-}
-
-export function getTechnicians(): Technician[] {
-  const user = requireAdmin()
-
-  const users = getUsers()
-
-  return readTechnicians()
-    .filter((item) => item.companyId === user.companyId)
-    .map((item) => ({
-      ...item,
-      active: users.find(
-        (account) => account.id === item.userId,
-      )?.active ?? false,
-    }))
 }
 
 export function getTechnician(id: string): Technician {
   const technician = getTechnicians().find(
-    (item) => item.id === id,
+    item => item.id === id,
   )
 
   if (!technician) {
@@ -71,65 +59,48 @@ export function getTechnician(id: string): Technician {
   return technician
 }
 
-export function createTechnician(
+export async function fetchTechnicians(): Promise<Technician[]> {
+  const data = await apiRequest<ApiTechnician[]>(
+    '/tecnicos',
+  )
+
+  cachedTechnicians = data.map(mapTechnician)
+
+  return cachedTechnicians
+}
+
+export async function fetchTechnician(
+  id: string,
+): Promise<Technician> {
+  const data = await apiRequest<ApiTechnician>(
+    `/tecnicos/${id}`,
+  )
+
+  return mapTechnician(data)
+}
+
+export async function createTechnician(
   data: TechnicianInput,
-): Technician {
-  const admin = requireAdmin()
-  const users = getUsers()
-  const technicians = readTechnicians()
+): Promise<Technician> {
+  const result = await apiRequest<ApiTechnician>(
+    '/tecnicos',
+    {
+      method: 'POST',
+      body: JSON.stringify({
+        nome: data.name,
+        email: data.email,
+        telefone: data.phone,
+        senha: data.password,
+      }),
+    },
+  )
 
-  const name = data.name.trim()
-  const email = data.email.trim().toLowerCase()
-  const phone = data.phone.trim()
+  const technician = mapTechnician(result)
 
-  if (!name) {
-    throw new Error('Informe o nome do técnico.')
-  }
-
-  if (!validEmail(email)) {
-    throw new Error('Informe um e-mail válido.')
-  }
-
-  if (!phone) {
-    throw new Error('Informe o telefone.')
-  }
-
-  if (data.password.length < 8) {
-    throw new Error('A senha deve possuir pelo menos oito caracteres.')
-  }
-
-  if (users.some((user) => user.email.toLowerCase() === email)) {
-    throw new Error('Este e-mail já está cadastrado.')
-  }
-
-  const account: MockUser = {
-    id: crypto.randomUUID(),
-    companyId: admin.companyId,
-    name,
-    email,
-    password: data.password,
-    role: 'TECNICO',
-    active: true,
-  }
-
-  const technician: Technician = {
-    id: crypto.randomUUID(),
-    userId: account.id,
-    companyId: admin.companyId,
-    name,
-    email,
-    phone,
-    active: true,
-  }
-
-  saveUsers([...users, account])
-
-  try {
-    saveTechnicians([...technicians, technician])
-  } catch {
-    saveUsers(users)
-    throw new Error('Não foi possível salvar o técnico.')
-  }
+  cachedTechnicians = [
+    ...cachedTechnicians,
+    technician,
+  ]
 
   return technician
 }

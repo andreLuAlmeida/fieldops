@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import {
   ArrowLeft, Mail, Phone, ShieldCheck,
@@ -7,21 +8,59 @@ import {
 import { Avatar } from '../../components/ui/Avatar'
 import { Feedback } from '../../components/ui/Feedback'
 
-import { getTechnician } from '../../services/technicianService'
-import { getCompanies, getUsers } from '../../services/authService'
+import { fetchTechnician } from '../../services/technicianService'
+import { getCompanies } from '../../services/authService'
 import type { Technician } from '../../types/technician'
 
+// Responsável pela consulta e apresentação
+// dos detalhes de um técnico cadastrado.
 export function TechnicianDetailsPage() {
   const { id } = useParams()
 
-  let technician: Technician
+  const [technician, setTechnician] =
+    useState<Technician | null>(null)
 
-  try {
-    technician = getTechnician(id ?? '')
-  } catch {
+  const [loading, setLoading] = useState(true)
+  const [message, setMessage] = useState('')
+
+  useEffect(() => {
+    let active = true
+
+    fetchTechnician(id ?? '')
+      .then(data => {
+        if (active) {
+          setTechnician(data)
+          setMessage('')
+        }
+      })
+      .catch(error => {
+        if (active) {
+          setTechnician(null)
+          setMessage(error.message)
+        }
+      })
+      .finally(() => {
+        if (active) {
+          setLoading(false)
+        }
+      })
+
+    return () => {
+      active = false
+    }
+  }, [id])
+
+  if (loading) {
+    return <p>Carregando técnico...</p>
+  }
+
+  if (!technician || technician.id !== id || message) {
     return (
       <div className="space-y-4">
-        <Feedback message="Técnico não encontrado." type="error" />
+        <Feedback
+          message={message || 'Técnico não encontrado.'}
+          type="error"
+        />
         <Link to="/admin/tecnicos" className="text-primary">
           Voltar à listagem
         </Link>
@@ -30,11 +69,7 @@ export function TechnicianDetailsPage() {
   }
 
   const company = getCompanies().find(
-    (item) => item.id === technician.companyId,
-  )
-
-  const account = getUsers().find(
-    (item) => item.id === technician.userId,
+    item => item.id === technician.companyId,
   )
 
   const fields = [
@@ -46,13 +81,17 @@ export function TechnicianDetailsPage() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
-      <Link to="/admin/tecnicos"
-        className="inline-flex items-center gap-2 text-sm text-primary">
+      <Link
+        to="/admin/tecnicos"
+        className="inline-flex items-center gap-2 text-sm text-primary"
+      >
         <ArrowLeft size={18} />
         Voltar à listagem
       </Link>
 
-      <h1 className="text-3xl font-bold">Detalhes do técnico</h1>
+      <h1 className="text-3xl font-bold">
+        Detalhes do técnico
+      </h1>
 
       <section className="rounded-xl border border-border
         bg-white p-6 shadow-sm md:p-8">
@@ -60,13 +99,17 @@ export function TechnicianDetailsPage() {
         <div className="flex flex-wrap items-center gap-5">
           <Avatar
             name={technician.name}
-            src={account?.avatar}
             size="xl"
           />
 
           <div className="flex-1">
-            <h2 className="text-2xl font-bold">{technician.name}</h2>
-            <p className="text-sm text-muted">Técnico de campo</p>
+            <h2 className="text-2xl font-bold">
+              {technician.name}
+            </h2>
+
+            <p className="text-sm text-muted">
+              Técnico de campo
+            </p>
           </div>
 
           <span className={`inline-flex items-center gap-2
@@ -84,6 +127,7 @@ export function TechnicianDetailsPage() {
 
         <div className="mt-8 grid gap-6 border-t
           border-border pt-7 sm:grid-cols-2">
+
           {fields.map(({ label, value, icon: Icon }) => (
             <div key={label} className="flex items-center gap-3">
               <div className="rounded-lg bg-primary-soft
@@ -93,10 +137,13 @@ export function TechnicianDetailsPage() {
 
               <div className="min-w-0">
                 <p className="text-xs text-muted">{label}</p>
-                <p className="break-all text-sm font-medium">{value}</p>
+                <p className="break-all text-sm font-medium">
+                  {value}
+                </p>
               </div>
             </div>
           ))}
+
         </div>
       </section>
     </div>

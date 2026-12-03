@@ -21,6 +21,7 @@ const initialForm = {
 
 type Field = keyof typeof initialForm
 
+// Responsável pelo formulário de cadastro de serviços.
 export function ServiceFormPage() {
   const navigate = useNavigate()
 
@@ -30,6 +31,7 @@ export function ServiceFormPage() {
     useState<Partial<Record<Field, string>>>({})
 
   const [message, setMessage] = useState('')
+  const [saving, setSaving] = useState(false)
 
   function update(field: Field, value: string) {
     setForm((previous) => ({ ...previous, [field]: value }))
@@ -37,43 +39,50 @@ export function ServiceFormPage() {
     setMessage('')
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+ 
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-
+  
+    if (saving) return
+  
     const nextErrors: Partial<Record<Field, string>> = {}
-
+  
     const duration = Number(form.duration)
     const price = Number(form.price.replace(',', '.'))
-
+  
     if (!form.name.trim()) {
       nextErrors.name = 'Informe o nome do serviço.'
     }
-
+  
     if (!Number.isInteger(duration) || duration <= 0) {
-      nextErrors.duration = 'Informe uma duração inteira maior que zero.'
+      nextErrors.duration =
+        'Informe uma duração inteira maior que zero.'
     }
-
+  
     if (
       !form.price.trim() ||
       !Number.isFinite(price) ||
       price < 0
     ) {
-      nextErrors.price = 'Informe um valor maior ou igual a zero.'
+      nextErrors.price =
+        'Informe um valor maior ou igual a zero.'
     }
-
+  
     setErrors(nextErrors)
     setMessage('')
-
+  
     if (Object.keys(nextErrors).length) return
-
+  
+    setSaving(true)
+  
     try {
-      createService({
+      await createService({
         name: form.name,
         description: form.description,
         durationMinutes: duration,
         referencePrice: price,
       })
-
+  
       navigate('/admin/servicos', {
         replace: true,
         state: {
@@ -86,6 +95,8 @@ export function ServiceFormPage() {
           ? error.message
           : 'Não foi possível cadastrar o serviço.',
       )
+    } finally {
+      setSaving(false)
     }
   }
 
@@ -174,8 +185,8 @@ export function ServiceFormPage() {
             onClick={() => navigate('/admin/servicos')}>
             Cancelar
           </Button>
-          <Button type="submit" icon={<Save size={18} />}>
-            Cadastrar serviço
+          <Button type="submit" icon={<Save size={18}/>} disabled={saving}>
+            {saving ? 'Cadastrando...' : 'Cadastrar serviço'}
           </Button>
         </div>
       </form>
