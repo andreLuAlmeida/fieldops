@@ -1,11 +1,10 @@
 import { pool } from '../database/connection.js';
 
-import {
-  Administrador,
-  Tecnico,
-} from '../models/Usuario.js';
+import { Administrador } from '../models/Administrador.js';
+import { Tecnico } from '../models/Tecnico.js';
 
-//Realiza transações com o banco para a entidade Empresa
+// Responsável pela persistência e consulta dos usuários,
+// incluindo administradores e técnicos.
 export class UsuarioRepository {
   constructor(connection = pool) {
     this.connection = connection;

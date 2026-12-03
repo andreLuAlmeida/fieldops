@@ -2,7 +2,7 @@
 import { pool } from '../database/connection.js';
 
 import { Empresa } from '../models/Empresa.js';
-import { Administrador } from '../models/Usuario.js';
+import { Administrador } from '../models/Administrador.js';
 
 import { EmpresaRepository } from '../repositories/EmpresaRepository.js';
 import { UsuarioRepository } from '../repositories/UsuarioRepository.js';

@@ -4,6 +4,9 @@ import {
   comparePassword,
 } from '../utils/password.js';
 
+// Responsável por representar os atributos e comportamentos
+// comuns aos usuários do sistema FieldOps.
+
 export class Usuario {
   constructor({
     id = null,
@@ -81,24 +84,5 @@ export class Usuario {
       ativo: this.ativo,
       avatarUrl: this.avatarUrl,
     };
-  }
-}
-
-export class Administrador extends Usuario {
-  obterPerfil() {
-    return 'ADMIN';
-  }
-}
-
-export class Tecnico extends Usuario {
-  constructor(dados) {
-    super(dados);
-
-    this.idTecnico = dados.idTecnico ?? null;
-    this.telefone = dados.telefone ?? null;
-  }
-
-  obterPerfil() {
-    return 'TECNICO';
   }
 }
