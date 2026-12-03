@@ -5,6 +5,10 @@ import cors from 'cors';
 import helmet from 'helmet';
 
 import { testConnection } from './database/connection.js';
+
+import empresaRoutes from './routes/empresaRoutes.js';
+import authRoutes from './routes/authRoutes.js';
+
 import { errorMiddleware } from './middlewares/errorMiddleware.js';
 
 const app = express();
@@ -35,6 +39,17 @@ app.get('/api/health', async (req, res) => {
       database: 'unavailable',
     });
   }
+});
+
+// Rotas da aplicação.
+app.use('/api/empresas', empresaRoutes);
+app.use('/api/auth', authRoutes);
+
+// Tratamento de rotas inexistentes.
+app.use((req, res) => {
+  return res.status(404).json({
+    message: 'Rota não encontrada.',
+  });
 });
 
 // Tratamento centralizado de erros.

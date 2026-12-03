@@ -8,7 +8,8 @@ import { SessionRepository } from '../repositories/SessionRepository.js';
 import { AppError } from '../errors/AppError.js';
 import { generateToken, verifyToken } from '../utils/jwt.js';
 
-//Realiza a coordenação de todo o processo de autenticação
+// Responsável por controlar as requisições de autenticação,
+// encerramento de sessão e alteração de senha dos usuários.
 export class AuthService {
   constructor() {
     this.usuarioRepository = new UsuarioRepository();
@@ -117,6 +118,7 @@ export class AuthService {
         usuario.senhaHash
       );
 
+      //Mata todas as seções autenticadas da conta que mudou a senha
       await sessionRepository.excluirPorUsuario(
         usuario.id
       );
