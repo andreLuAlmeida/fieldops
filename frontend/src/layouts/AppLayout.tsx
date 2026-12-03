@@ -1,3 +1,7 @@
+
+// Responsável pela estrutura visual das páginas autenticadas,
+// navegação entre módulos e encerramento da sessão.
+
 import { useState } from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 
@@ -51,6 +55,7 @@ export function AppLayout() {
 
   const [mobileOpen, setMobileOpen] = useState(false)
   const [accountOpen, setAccountOpen] = useState(false)
+  const [pending, setPending] = useState(false)
 
   if (!user) return null
 
@@ -66,9 +71,27 @@ export function AppLayout() {
     ? 'Administrador'
     : 'Técnico'
 
-  function handleLogout() {
-    signOut()
-    navigate('/login', { replace: true })
+  // RF003 e RN011: revogar a sessão antes de sair.
+  async function handleLogout() {
+    if (pending) return
+
+    setPending(true)
+
+    try {
+      await signOut()
+
+      navigate('/login', { replace: true })
+
+    } catch (error) {
+      window.alert(
+        error instanceof Error
+          ? error.message
+          : 'Não foi possível encerrar a sessão.',
+      )
+
+    } finally {
+      setPending(false)
+    }
   }
 
   return (
@@ -162,12 +185,13 @@ export function AppLayout() {
 
           <button
             onClick={handleLogout}
+            disabled={pending}
             className="flex w-full items-center gap-3
               rounded-lg px-3 py-3 text-sm text-gray-300
-              hover:bg-white/10"
+              hover:bg-white/10 disabled:opacity-50"
           >
             <LogOut size={20} />
-            Sair
+            {pending ? 'Saindo...' : 'Sair'}
           </button>
 
         </nav>
@@ -181,13 +205,13 @@ export function AppLayout() {
             <p className="truncate text-sm font-medium">
               {user.name}
             </p>
+
             <p className="text-xs text-gray-400">
               {roleName}
             </p>
           </div>
 
         </div>
-
       </aside>
 
       <div className="lg:pl-64">
@@ -197,6 +221,7 @@ export function AppLayout() {
           border-border bg-white px-5 md:px-8">
 
           <div className="flex items-center gap-3">
+
             <button
               aria-label="Abrir menu"
               className="text-primary lg:hidden"
@@ -209,12 +234,14 @@ export function AppLayout() {
               <p className="text-sm font-semibold">
                 {company?.name ?? 'FieldOps'}
               </p>
+
               <p className="text-xs text-muted">
                 {isAdmin
                   ? 'Área administrativa'
                   : 'Operação de campo'}
               </p>
             </div>
+
           </div>
 
           <div className="relative">
@@ -235,6 +262,7 @@ export function AppLayout() {
                 <p className="text-sm font-medium">
                   {user.name}
                 </p>
+
                 <p className="text-xs text-muted">
                   {roleName}
                 </p>
@@ -270,18 +298,20 @@ export function AppLayout() {
 
                 <button
                   onClick={handleLogout}
+                  disabled={pending}
                   className="flex w-full items-center gap-3
                     rounded-lg p-3 text-sm text-danger
-                    hover:bg-red-50"
+                    hover:bg-red-50 disabled:opacity-50"
                 >
                   <LogOut size={18} />
-                  Encerrar sessão
+                  {pending ? 'Saindo...' : 'Encerrar sessão'}
                 </button>
 
               </div>
             )}
 
           </div>
+
         </header>
 
         <main className="p-5 md:p-8">

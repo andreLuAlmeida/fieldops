@@ -1,8 +1,13 @@
+
+// Responsável por apresentar a interface de autenticação
+// e encaminhar as credenciais ao contexto de autenticação.
+
 import { useFlashSuccess } from '../../hooks/useFlashSuccess'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
 import type { FormEvent } from 'react'
+
 import {
   Mail,
   LockKeyhole,
@@ -20,20 +25,25 @@ import { Button } from '../../components/ui/Button'
 import { Input } from '../../components/ui/Input'
 
 export function LoginPage() {
-  const { signIn } = useAuth()
+  const { signIn, loading } = useAuth()
   const navigate = useNavigate()
-  const flashSuccess = useFlashSuccess()
-
-  const success = flashSuccess
+  const success = useFlashSuccess()
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [submitted, setSubmitted] = useState(false)
   const [message, setMessage] = useState('')
+  const [pending, setPending] = useState(false)
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  // RF002: autenticar utilizando o backend.
+  async function handleSubmit(
+    event: FormEvent<HTMLFormElement>,
+  ) {
     event.preventDefault()
+
+    if (pending || loading) return
+
     setSubmitted(true)
 
     if (!email.trim() || !password) {
@@ -41,21 +51,29 @@ export function LoginPage() {
       return
     }
 
-    try {
-      const user = signIn(email, password)
+    setPending(true)
+    setMessage('')
 
+    try {
+      const user = await signIn(email, password)
+
+      // RN008: redirecionar conforme o perfil.
       navigate(
         user.role === 'ADMIN'
           ? '/admin'
           : '/tecnico',
         { replace: true },
       )
+
     } catch (error) {
       setMessage(
         error instanceof Error
           ? error.message
           : 'Não foi possível autenticar.',
       )
+
+    } finally {
+      setPending(false)
     }
   }
 
@@ -69,6 +87,7 @@ export function LoginPage() {
         <Brand light />
 
         <div className="relative z-10 max-w-xl">
+
           <span className="mb-6 inline-flex items-center
             gap-2 rounded-full border border-white/30
             bg-white/10 px-4 py-2 text-sm text-accent">
@@ -92,6 +111,7 @@ export function LoginPage() {
           </p>
 
           <div className="mt-12 space-y-5">
+
             <div className="flex items-center gap-4">
               <div className="rounded-xl bg-white/15 p-3">
                 <Users className="text-accent" />
@@ -112,6 +132,7 @@ export function LoginPage() {
               </div>
               <span>Organize seus atendimentos</span>
             </div>
+
           </div>
         </div>
 
@@ -126,6 +147,7 @@ export function LoginPage() {
         <div className="pointer-events-none absolute
           -bottom-72 -right-12 h-[450px] w-[450px]
           rounded-full bg-primary-light" />
+
       </section>
 
       <section className="flex min-h-screen items-center
@@ -158,6 +180,7 @@ export function LoginPage() {
             onSubmit={handleSubmit}
             noValidate
           >
+
             <Input
               label="E-mail"
               type="email"
@@ -213,9 +236,11 @@ export function LoginPage() {
             />
 
             {success && !message && (
-              <div role="status"
+              <div
+                role="status"
                 className="rounded-lg bg-green-50 p-3
-                  text-sm text-success">
+                  text-sm text-success"
+              >
                 {success}
               </div>
             )}
@@ -224,8 +249,7 @@ export function LoginPage() {
               <div
                 role="alert"
                 className="flex items-center gap-2
-                  rounded-lg bg-red-50 p-3
-                  text-sm text-danger"
+                  rounded-lg bg-red-50 p-3 text-sm text-danger"
               >
                 <CircleAlert size={18} />
                 {message}
@@ -235,10 +259,12 @@ export function LoginPage() {
             <Button
               type="submit"
               className="w-full min-h-12"
+              disabled={pending || loading}
             >
-              Entrar
+              {pending ? 'Autenticando...' : 'Entrar'}
               <ArrowRight size={18} />
             </Button>
+
           </form>
 
           <div className="my-7 border-t border-border" />
@@ -254,8 +280,9 @@ export function LoginPage() {
           </p>
 
           <p className="mt-10 text-center text-xs text-gray-400">
-            FieldOps • Protótipo acadêmico
+            FieldOps • Sistema de gestão de serviços
           </p>
+
         </div>
       </section>
     </main>

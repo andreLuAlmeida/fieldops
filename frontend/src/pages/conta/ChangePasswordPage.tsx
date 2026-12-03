@@ -1,6 +1,11 @@
+
+// Responsável pela interface de alteração de senha
+// e pela solicitação de atualização das credenciais.
+
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+
 import {
   ArrowLeft,
   LockKeyhole,
@@ -37,11 +42,15 @@ export function ChangePasswordPage() {
     useState<Partial<Record<Field, boolean>>>({})
 
   const [message, setMessage] = useState('')
+  const [pending, setPending] = useState(false)
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  // RF004: solicitar alteração de senha.
+  async function handleSubmit(
+    event: FormEvent<HTMLFormElement>,
+  ) {
     event.preventDefault()
 
-    if (!user) return
+    if (!user || pending) return
 
     const nextErrors: Partial<Record<Field, string>> = {}
 
@@ -50,16 +59,20 @@ export function ChangePasswordPage() {
     }
 
     if (form.newPassword.length < 8) {
-      nextErrors.newPassword = 'Informe pelo menos oito caracteres.'
+      nextErrors.newPassword =
+        'Informe pelo menos oito caracteres.'
+
     } else if (form.newPassword === form.currentPassword) {
-      nextErrors.newPassword = 'A nova senha deve ser diferente da atual.'
+      nextErrors.newPassword =
+        'A nova senha deve ser diferente da atual.'
     }
 
     if (
       !form.confirmation ||
       form.confirmation !== form.newPassword
     ) {
-      nextErrors.confirmation = 'As senhas devem ser iguais.'
+      nextErrors.confirmation =
+        'As senhas devem ser iguais.'
     }
 
     setErrors(nextErrors)
@@ -67,14 +80,17 @@ export function ChangePasswordPage() {
 
     if (Object.keys(nextErrors).length) return
 
+    setPending(true)
+
     try {
-      changePassword(
+      await changePassword(
         user.id,
         form.currentPassword,
         form.newPassword,
       )
 
-      signOut()
+      // RN012: exigir uma nova autenticação.
+      await signOut()
 
       navigate('/login', {
         replace: true,
@@ -82,12 +98,16 @@ export function ChangePasswordPage() {
           success: 'Senha alterada com sucesso! Entre novamente.',
         },
       })
+
     } catch (error) {
       setMessage(
         error instanceof Error
           ? error.message
           : 'Não foi possível alterar a senha.',
       )
+
+    } finally {
+      setPending(false)
     }
   }
 
@@ -129,6 +149,7 @@ export function ChangePasswordPage() {
             <h2 className="text-lg font-semibold">
               Segurança da conta
             </h2>
+
             <p className="text-sm text-muted">
               Mantenha sua conta protegida.
             </p>
@@ -185,13 +206,18 @@ export function ChangePasswordPage() {
 
         <div className="flex items-center gap-3
           rounded-lg bg-accent/60 p-4 text-sm">
+
           <Info className="shrink-0 text-primary" size={20} />
+
           A nova senha deve possuir pelo menos oito caracteres.
         </div>
 
         {message && (
-          <div role="alert" className="flex items-center
-            gap-2 rounded-lg bg-red-50 p-3 text-sm text-danger">
+          <div
+            role="alert"
+            className="flex items-center gap-2
+              rounded-lg bg-red-50 p-3 text-sm text-danger"
+          >
             <CircleAlert size={18} />
             {message}
           </div>
@@ -201,14 +227,20 @@ export function ChangePasswordPage() {
           border-t border-border pt-5">
 
           <Button
+            type="button"
             variant="ghost"
+            disabled={pending}
             onClick={() => navigate('/conta')}
           >
             Cancelar
           </Button>
 
-          <Button type="submit" icon={<Save size={18} />}>
-            Salvar senha
+          <Button
+            type="submit"
+            icon={<Save size={18} />}
+            disabled={pending}
+          >
+            {pending ? 'Salvando...' : 'Salvar senha'}
           </Button>
 
         </div>

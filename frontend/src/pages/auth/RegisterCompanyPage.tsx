@@ -1,13 +1,17 @@
+
+// Responsável por apresentar o formulário de cadastro
+// de empresa e de seu administrador inicial.
+
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+
 import {
   ArrowLeft,
   Building2,
   UserRound,
   ShieldCheck,
   IdCard,
-  Phone,
   Mail,
   LockKeyhole,
   CircleAlert,
@@ -32,6 +36,7 @@ const initialForm = {
 
 type Field = keyof typeof initialForm
 
+// Validação preliminar do CNPJ no frontend.
 function validCnpj(value: string): boolean {
   const digits = value.replace(/\D/g, '')
 
@@ -51,6 +56,7 @@ function validCnpj(value: string): boolean {
     )
 
     const rest = sum % 11
+
     return rest < 2 ? 0 : 11 - rest
   }
 
@@ -70,6 +76,7 @@ export function RegisterCompanyPage() {
     useState<Partial<Record<Field, string>>>({})
 
   const [message, setMessage] = useState('')
+  const [pending, setPending] = useState(false)
 
   function update(field: Field, value: string) {
     setForm((previous) => ({
@@ -85,8 +92,13 @@ export function RegisterCompanyPage() {
     setMessage('')
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  // RF001: enviar os dados de cadastro ao backend.
+  async function handleSubmit(
+    event: FormEvent<HTMLFormElement>,
+  ) {
     event.preventDefault()
+
+    if (pending) return
 
     const nextErrors: Partial<Record<Field, string>> = {}
 
@@ -98,35 +110,37 @@ export function RegisterCompanyPage() {
       nextErrors.cnpj = 'Informe um CNPJ válido.'
     }
 
-    if (!form.phone.trim()) {
-      nextErrors.phone = 'Informe o telefone.'
-    }
-
     if (!form.adminName.trim()) {
       nextErrors.adminName = 'Informe o nome completo.'
     }
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
       nextErrors.email = 'Informe um e-mail válido.'
     }
 
+    // RN005: senha com pelo menos oito caracteres.
     if (form.password.length < 8) {
-      nextErrors.password = 'Informe pelo menos oito caracteres.'
+      nextErrors.password =
+        'Informe pelo menos oito caracteres.'
     }
 
     if (
-      !form.confirmPassword
-      || form.password !== form.confirmPassword
+      !form.confirmPassword ||
+      form.password !== form.confirmPassword
     ) {
-      nextErrors.confirmPassword = 'As senhas devem ser iguais.'
+      nextErrors.confirmPassword =
+        'As senhas devem ser iguais.'
     }
 
     setErrors(nextErrors)
 
     if (Object.keys(nextErrors).length > 0) return
 
+    setPending(true)
+    setMessage('')
+
     try {
-      registerCompany(form)
+      await registerCompany(form)
 
       navigate('/login', {
         replace: true,
@@ -134,12 +148,16 @@ export function RegisterCompanyPage() {
           success: 'Empresa cadastrada com sucesso!',
         },
       })
+
     } catch (error) {
       setMessage(
         error instanceof Error
           ? error.message
           : 'Não foi possível cadastrar a empresa.',
       )
+
+    } finally {
+      setPending(false)
     }
   }
 
@@ -149,6 +167,7 @@ export function RegisterCompanyPage() {
       <header className="bg-primary px-6 py-5 text-white">
         <div className="mx-auto flex max-w-6xl
           items-center justify-between">
+
           <Brand light />
 
           <Link
@@ -170,7 +189,9 @@ export function RegisterCompanyPage() {
           className="space-y-8 rounded-2xl border
             border-border bg-white p-6 shadow-sm md:p-10"
         >
+
           <div className="flex items-center gap-4">
+
             <div className="rounded-xl bg-primary-soft
               p-4 text-primary">
               <Building2 size={32} />
@@ -203,6 +224,7 @@ export function RegisterCompanyPage() {
             </h2>
 
             <div className="grid gap-5 md:grid-cols-2">
+
               <Input
                 label="Razão social"
                 icon={<Building2 size={18} />}
@@ -224,16 +246,6 @@ export function RegisterCompanyPage() {
                 required
               />
 
-              <Input
-                label="Telefone"
-                type="tel"
-                icon={<Phone size={18} />}
-                value={form.phone}
-                onChange={(e) =>
-                  update('phone', e.target.value)}
-                error={errors.phone}
-                required
-              />
             </div>
           </section>
 
@@ -298,15 +310,20 @@ export function RegisterCompanyPage() {
 
           <div className="flex items-center gap-3
             rounded-lg bg-accent/60 p-4 text-sm">
+
             <Info size={20} className="shrink-0 text-primary" />
+
             Esta conta será responsável pela administração
             da empresa.
+
           </div>
 
           {message && (
-            <div role="alert" className="flex items-center
-              gap-2 rounded-lg bg-red-50 p-4
-              text-sm text-danger">
+            <div
+              role="alert"
+              className="flex items-center gap-2
+                rounded-lg bg-red-50 p-4 text-sm text-danger"
+            >
               <CircleAlert size={18} />
               {message}
             </div>
@@ -314,8 +331,11 @@ export function RegisterCompanyPage() {
 
           <div className="flex flex-wrap justify-end gap-3
             border-t border-border pt-5">
+
             <Button
+              type="button"
               variant="ghost"
+              disabled={pending}
               onClick={() => navigate('/login')}
             >
               Cancelar
@@ -324,13 +344,16 @@ export function RegisterCompanyPage() {
             <Button
               type="submit"
               icon={<Check size={18} />}
+              disabled={pending}
             >
-              Cadastrar empresa
+              {pending
+                ? 'Cadastrando...'
+                : 'Cadastrar empresa'}
             </Button>
+
           </div>
 
         </form>
-
       </section>
     </main>
   )
