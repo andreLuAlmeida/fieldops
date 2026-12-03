@@ -9,9 +9,10 @@ import { AppError } from '../errors/AppError.js';
 const usuarioRepository = new UsuarioRepository();
 const sessionRepository = new SessionRepository();
 
-// RN009 e RN010: proteger recursos da aplicação.
 // Responsável por verificar a autenticação dos usuários,
 // validar suas sessões e controlar o acesso por perfil.
+
+// RN009 e RN010: proteger recursos da aplicação.
 export async function autenticarUsuario(req, res, next) {
   try {
     const authorization = req.headers.authorization;

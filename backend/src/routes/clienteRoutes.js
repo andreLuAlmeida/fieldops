@@ -22,4 +22,8 @@ router.get('/', controller.listar);
 
 router.get('/:id', controller.consultar);
 
+router.put('/:id', controller.alterar);
+
+router.delete('/:id', controller.excluir);
+
 export default router;

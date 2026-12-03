@@ -106,4 +106,50 @@ export class ClienteRepository {
       ? this.mapearCliente(result.rows[0])
       : null;
   }
+
+  async atualizar(cliente) {
+    const sql = `
+      UPDATE clientes
+      SET nome = $1,
+          documento = $2,
+          email = $3,
+          telefone = $4
+      WHERE empresa_id = $5
+        AND id = $6
+      RETURNING *
+    `;
+
+    const valores = [
+      cliente.nome,
+      cliente.documento,
+      cliente.email,
+      cliente.telefone,
+      cliente.empresaId,
+      cliente.id,
+    ];
+
+    const result = await this.connection.query(
+      sql,
+      valores
+    );
+
+    return result.rows.length
+      ? this.mapearCliente(result.rows[0])
+      : null;
+  }
+
+  async excluir(empresaId, clienteId) {
+    const sql = `
+      DELETE FROM clientes
+      WHERE empresa_id = $1
+        AND id = $2
+    `;
+
+    const result = await this.connection.query(
+      sql,
+      [empresaId, clienteId]
+    );
+
+    return result.rowCount > 0;
+  }
 }

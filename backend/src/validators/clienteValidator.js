@@ -35,3 +35,8 @@ export const cadastroClienteSchema = z.object({
 
 export const clienteIdSchema = z.string()
   .uuid('Identificador de cliente inválido.');
+
+export const alterarClienteSchema = z.object({
+  tipo: z.enum(['PF', 'PJ']).optional(),
+  ...camposCliente,
+});

@@ -70,4 +70,13 @@ export class Cliente {
     return documento.slice(-2) ===
       `${primeiroDigito}${segundoDigito}`;
   }
+
+
+  // RN028 e RN029: empresa e tipo permanecem inalterados.
+  atualizarDados(nome, documento, email, telefone) {
+    this.nome = nome;
+    this.documento = documento;
+    this.email = email;
+    this.telefone = telefone;
+  }
 }

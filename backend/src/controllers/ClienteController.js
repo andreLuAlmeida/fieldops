@@ -2,10 +2,11 @@ import { ClienteService } from '../services/ClienteService.js';
 
 import {
   cadastroClienteSchema,
+  alterarClienteSchema,
   clienteIdSchema,
 } from '../validators/clienteValidator.js';
-
 import { validarDados } from '../validators/authValidator.js';
+
 
 const clienteService = new ClienteService();
 
@@ -58,6 +59,50 @@ export class ClienteController {
 
       return res.status(200).json(cliente);
 
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async alterar(req, res, next) {
+    try {
+      const clienteId = validarDados(
+        clienteIdSchema,
+        req.params.id
+      );
+  
+      const dados = validarDados(
+        alterarClienteSchema,
+        req.body
+      );
+  
+      const cliente = await clienteService.alterar(
+        req.usuario.empresaId,
+        clienteId,
+        dados
+      );
+  
+      return res.status(200).json(cliente);
+  
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async excluir(req, res, next) {
+    try {
+      const clienteId = validarDados(
+        clienteIdSchema,
+        req.params.id
+      );
+  
+      await clienteService.excluir(
+        req.usuario.empresaId,
+        clienteId
+      );
+  
+      return res.status(204).end();
+  
     } catch (error) {
       next(error);
     }
