@@ -484,3 +484,84 @@ estão documentados nos seguintes arquivos:
 
 - [Regras de verificação e análise de requisitos](Padroes-Adotados/Regras-de-Verificacao-e-Analise-de-Requisitos.md)
 - [Boas práticas de codificação](Padroes-Adotados/Boas-Praticas-de-Codificacao.md)
+
+--
+
+## Terceira baseline — V0.4
+
+### Funcionalidades implementadas
+
+- Cadastro de empresas e administradores.
+- Autenticação, encerramento de sessão e alteração de senha.
+- CRUD de clientes.
+- Cadastro e consulta de técnicos.
+- Cadastro e consulta de serviços.
+- CRUD composto de ordens de serviço, itens e reservas de agenda.
+- Controle de conflitos de agendamento.
+- Consulta e execução de atendimentos pelos técnicos.
+- Controle de acesso por perfil e empresa.
+
+### Tecnologias utilizadas
+
+- Frontend: React, TypeScript, Vite e Tailwind CSS.
+- Backend: Node.js, Express e JavaScript.
+- Banco de dados: PostgreSQL.
+- Autenticação: JWT e bcrypt.
+- Validação de dados: Zod.
+- Testes unitários: Node Test Runner.
+- Testes de interface: Selenium IDE.
+
+### Execução local
+
+O sistema necessita de Node.js, npm e PostgreSQL, com o banco de dados e as variáveis de ambiente previamente configurados.
+
+Backend:
+
+```bash
+cd backend
+npm install
+npm run dev
+```
+
+Frontend, em outro terminal:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Frontend: http://localhost:5173
+
+Backend: http://localhost:3000/api
+
+### Testes unitários
+
+```bash
+cd backend
+npm test
+npm run test:coverage
+```
+
+Foram implementados seis testes unitários para três métodos:
+
+- ItemOrdem.calcularSubtotal()
+- ReservaAgenda.sobrepoe()
+- OrdemServico.iniciar()
+
+Os seis testes foram aprovados.
+
+### Testes de validação
+
+A pasta `teste/` contém:
+
+- Documento com cinco casos de testes de validação.
+- Capturas de tela dos resultados.
+- Relatório dos testes unitários e análise de cobertura.
+- Projeto de automação de interface desenvolvido com Selenium IDE.
+
+Para executar a automação, abra o arquivo `teste/FieldOps-Testes-Automatizados.side` no Selenium IDE, mantendo o frontend e o backend ativos e os dados de demonstração cadastrados.
+
+### Versionamento
+
+As regras de versionamento previamente estabelecidas permanecem válidas. O desenvolvimento utiliza branches específicas, commits descritivos, integração à branch main e estabelecimento de baselines por meio de tags e releases.

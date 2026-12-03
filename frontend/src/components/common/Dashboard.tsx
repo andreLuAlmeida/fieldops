@@ -1,3 +1,7 @@
+import { useEffect, useState } from 'react'
+import type { OrderDetails } from '../../types/order'
+import { Feedback } from '../ui/Feedback'
+
 import { Link } from 'react-router-dom'
 
 import {
@@ -23,7 +27,29 @@ export function Dashboard() {
 
   const isAdmin = user?.role === 'ADMIN'
 
-  const orders = getOrders()
+  const [orders, setOrders] = useState<OrderDetails[]>([])
+  const [loading, setLoading] = useState(true)
+  const [message, setMessage] = useState('')
+  
+  useEffect(() => {
+    let active = true
+  
+    getOrders()
+      .then(data => {
+        if (active) setOrders(data)
+      })
+      .catch(error => {
+        if (active) setMessage(error.message)
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+  
+    return () => {
+      active = false
+    }
+  }, [])
+
   const base = isAdmin ? '/admin/ordens' : '/tecnico/ordens'
 
   const recent = isAdmin
@@ -82,6 +108,14 @@ export function Dashboard() {
 
   return (
     <div className="space-y-8">
+
+      <Feedback message={message} type="error" />
+
+      {loading && (
+        <p className="text-sm text-muted">
+          Carregando indicadores...
+        </p>
+      )}
 
       <div className="flex flex-wrap items-center
         justify-between gap-4">

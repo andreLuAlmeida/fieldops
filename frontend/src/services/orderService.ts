@@ -1,81 +1,114 @@
 import type {
-  Order,
   OrderDetails,
   OrderInput,
-  OrderItem,
-  Reservation,
 } from '../types/order'
 
-import { getSession } from './authService'
-import { getClient } from './clientService'
-import { getTechnician } from './technicianService'
-import { getService } from './catalogService'
-import {
-  readOperations,
-  saveOperations,
-} from './orderStorage'
+import { apiRequest } from './api'
 
-function requireUser() {
-  const user = getSession()
+// Responsável pela comunicação com a API de ordens
+// e pela adaptação dos dados ao frontend.
 
-  if (!user) {
-    throw new Error('Operação não autorizada.')
+interface ApiOrder {
+  id: string
+  empresaId: string
+  clienteId: string
+  clienteNome: string
+  endereco: string
+  observacoes: string | null
+  status: 'AGENDADA' | 'EM_ANDAMENTO' | 'CONCLUIDA'
+  criadoEm: string
+  iniciadoEm: string | null
+  concluidoEm: string | null
+  itens: {
+    id: string
+    ordemId: string
+    servicoId: string
+    servicoNome: string
+    quantidade: number
+    valorUnitario: number
+  }[]
+  reserva: {
+    id: string
+    ordemId: string
+    tecnicoId: string
+    tecnicoUsuarioId: string
+    tecnicoNome: string
+    inicio: string
+    fim: string
   }
-
-  return user
 }
 
-function requireAdmin() {
-  const user = requireUser()
+const statuses = {
+  AGENDADA: 'Agendada',
+  EM_ANDAMENTO: 'Em andamento',
+  CONCLUIDA: 'Concluída',
+} as const
 
-  if (user.role !== 'ADMIN') {
-    throw new Error('Operação não autorizada.')
+function mapOrder(data: ApiOrder): OrderDetails {
+  return {
+    id: data.id,
+    companyId: data.empresaId,
+    clientId: data.clienteId,
+    clientName: data.clienteNome,
+    address: data.endereco,
+    notes: data.observacoes ?? '',
+    status: statuses[data.status],
+    createdAt: data.criadoEm,
+    startedAt: data.iniciadoEm ?? undefined,
+    finishedAt: data.concluidoEm ?? undefined,
+
+    items: data.itens.map(item => ({
+      id: item.id,
+      orderId: item.ordemId,
+      serviceId: item.servicoId,
+      serviceName: item.servicoNome,
+      quantity: item.quantidade,
+      unitPrice: item.valorUnitario,
+    })),
+
+    reservation: {
+      id: data.reserva.id,
+      orderId: data.reserva.ordemId,
+      technicianId: data.reserva.tecnicoId,
+      technicianUserId: data.reserva.tecnicoUsuarioId,
+      technicianName: data.reserva.tecnicoNome,
+      start: data.reserva.inicio,
+      end: data.reserva.fim,
+    },
   }
-
-  return user
 }
 
-export function getOrders(): OrderDetails[] {
-  const user = requireUser()
-  const data = readOperations()
+function mapInput(data: OrderInput) {
+  return {
+    clienteId: data.clientId,
+    tecnicoId: data.technicianId,
+    endereco: data.address,
+    observacoes: data.notes,
+    inicio: new Date(data.start).toISOString(),
+    fim: new Date(data.end).toISOString(),
 
-  return data.orders
-    .filter((order) => order.companyId === user.companyId)
-    .flatMap((order) => {
-      const reservation = data.reservations.find(
-        (item) => item.orderId === order.id,
-      )
-
-      if (!reservation) {
-        throw new Error('Reserva da ordem não encontrada.')
-      }
-
-      if (
-        user.role === 'TECNICO' &&
-        reservation.technicianUserId !== user.id
-      ) {
-        return []
-      }
-
-      return [{
-        ...order,
-        reservation,
-        items: data.items.filter(
-          (item) => item.orderId === order.id,
-        ),
-      }]
-    })
-    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+    itens: data.items.map(item => ({
+      servicoId: item.serviceId,
+      quantidade: item.quantity,
+      valorUnitario: item.unitPrice,
+    })),
+  }
 }
 
-export function getOrder(id: string): OrderDetails {
-  const order = getOrders().find((item) => item.id === id)
+export async function getOrders(): Promise<OrderDetails[]> {
+  const data = await apiRequest<ApiOrder[]>('/ordens')
 
-  if (!order) {
-    throw new Error('Ordem de serviço não encontrada.')
-  }
+  return data.map(mapOrder)
+}
 
-  return order
+export async function getOrder(
+  id: string,
+): Promise<OrderDetails> {
+  const data = await apiRequest<ApiOrder>(
+    `/ordens/${id}`,
+  )
+
+  return mapOrder(data)
 }
 
 export function orderTotal(order: OrderDetails): number {
@@ -86,242 +119,56 @@ export function orderTotal(order: OrderDetails): number {
   ) / 100
 }
 
-function prepareOrder(data: OrderInput, id?: string) {
-  const user = requireAdmin()
-  const client = getClient(data.clientId)
-  const technician = getTechnician(data.technicianId)
-
-  if (!data.address.trim()) {
-    throw new Error('Informe o endereço do atendimento.')
-  }
-
-  if (!technician.active) {
-    throw new Error('Selecione um técnico ativo.')
-  }
-
-  const start = new Date(data.start).getTime()
-  const end = new Date(data.end).getTime()
-
-  if (
-    !Number.isFinite(start) ||
-    !Number.isFinite(end) ||
-    start >= end
-  ) {
-    throw new Error('O horário final deve ser posterior ao inicial.')
-  }
-
-  const storage = readOperations()
-
-  const conflict = storage.reservations.some(
-    (reservation) =>
-      reservation.orderId !== id &&
-      reservation.technicianId === technician.id &&
-      start < new Date(reservation.end).getTime() &&
-      end > new Date(reservation.start).getTime(),
+export async function createOrder(
+  data: OrderInput,
+): Promise<OrderDetails> {
+  const result = await apiRequest<ApiOrder>(
+    '/ordens',
+    {
+      method: 'POST',
+      body: JSON.stringify(mapInput(data)),
+    },
   )
 
-  if (conflict) {
-    throw new Error(
-      'O técnico está indisponível no intervalo selecionado.',
-    )
-  }
-
-  if (!data.items.length) {
-    throw new Error('Adicione pelo menos um item à ordem.')
-  }
-
-  const orderId = id ?? crypto.randomUUID()
-
-  const items: OrderItem[] = data.items.map((item) => {
-    const service = getService(item.serviceId)
-
-    if (
-      !Number.isSafeInteger(item.quantity) ||
-      item.quantity <= 0
-    ) {
-      throw new Error('Informe uma quantidade inteira positiva.')
-    }
-
-    if (
-      !Number.isFinite(item.unitPrice) ||
-      item.unitPrice < 0
-    ) {
-      throw new Error('Informe um valor unitário válido.')
-    }
-
-    return {
-      id: crypto.randomUUID(),
-      orderId,
-      serviceId: service.id,
-      serviceName: service.name,
-      quantity: item.quantity,
-      unitPrice: Math.round(item.unitPrice * 100) / 100,
-    }
-  })
-
-  const reservation: Reservation = {
-    id: crypto.randomUUID(),
-    orderId,
-    technicianId: technician.id,
-    technicianUserId: technician.userId,
-    technicianName: technician.name,
-    start: new Date(start).toISOString(),
-    end: new Date(end).toISOString(),
-  }
-
-  return {
-    storage,
-    orderId,
-    items,
-    reservation,
-    companyId: user.companyId,
-    clientName: client.name,
-  }
+  return mapOrder(result)
 }
 
-export function createOrder(data: OrderInput): OrderDetails {
-  const prepared = prepareOrder(data)
-
-  const order: Order = {
-    id: prepared.orderId,
-    companyId: prepared.companyId,
-    clientId: data.clientId,
-    clientName: prepared.clientName,
-    address: data.address.trim(),
-    notes: data.notes.trim(),
-    status: 'Agendada',
-    createdAt: new Date().toISOString(),
-  }
-
-  saveOperations({
-    orders: [...prepared.storage.orders, order],
-    items: [...prepared.storage.items, ...prepared.items],
-    reservations: [
-      ...prepared.storage.reservations,
-      prepared.reservation,
-    ],
-  })
-
-  return {
-    ...order,
-    items: prepared.items,
-    reservation: prepared.reservation,
-  }
-}
-
-export function updateOrder(
+export async function updateOrder(
   id: string,
   data: OrderInput,
-): OrderDetails {
-  requireAdmin()
+): Promise<OrderDetails> {
+  const result = await apiRequest<ApiOrder>(
+    `/ordens/${id}`,
+    {
+      method: 'PUT',
+      body: JSON.stringify(mapInput(data)),
+    },
+  )
 
-  const current = getOrder(id)
-
-  if (current.status !== 'Agendada' || current.startedAt) {
-    throw new Error('Somente ordens agendadas podem ser alteradas.')
-  }
-
-  const prepared = prepareOrder(data, id)
-
-  const order: Order = {
-    id: current.id,
-    companyId: current.companyId,
-    clientId: data.clientId,
-    clientName: prepared.clientName,
-    address: data.address.trim(),
-    notes: data.notes.trim(),
-    status: current.status,
-    createdAt: current.createdAt,
-  }
-
-  saveOperations({
-    orders: prepared.storage.orders.map(
-      (item) => item.id === id ? order : item,
-    ),
-    items: [
-      ...prepared.storage.items.filter(
-        (item) => item.orderId !== id,
-      ),
-      ...prepared.items,
-    ],
-    reservations: [
-      ...prepared.storage.reservations.filter(
-        (item) => item.orderId !== id,
-      ),
-      {
-        ...prepared.reservation,
-        id: current.reservation.id,
-      },
-    ],
-  })
-
-  return getOrder(id)
+  return mapOrder(result)
 }
 
-export function deleteOrder(id: string) {
-  requireAdmin()
-
-  const order = getOrder(id)
-
-  if (order.status !== 'Agendada' || order.startedAt) {
-    throw new Error('Somente ordens sem execução podem ser excluídas.')
-  }
-
-  const data = readOperations()
-
-  saveOperations({
-    orders: data.orders.filter((item) => item.id !== id),
-    items: data.items.filter((item) => item.orderId !== id),
-    reservations: data.reservations.filter(
-      (item) => item.orderId !== id,
-    ),
-  })
+export async function deleteOrder(
+  id: string,
+): Promise<void> {
+  await apiRequest<void>(
+    `/ordens/${id}`,
+    { method: 'DELETE' },
+  )
 }
 
-export function executeOrder(
+export async function executeOrder(
   id: string,
   action: 'start' | 'finish',
-) {
-  const user = requireUser()
+): Promise<OrderDetails> {
+  const endpoint = action === 'start'
+    ? 'iniciar'
+    : 'concluir'
 
-  if (user.role !== 'TECNICO') {
-    throw new Error('Apenas técnicos podem executar atendimentos.')
-  }
+  const result = await apiRequest<ApiOrder>(
+    `/ordens/${id}/${endpoint}`,
+    { method: 'PATCH' },
+  )
 
-  const order = getOrder(id)
-
-  if (action === 'start' && order.status !== 'Agendada') {
-    throw new Error('O atendimento não pode ser iniciado.')
-  }
-
-  if (
-    action === 'finish' &&
-    (order.status !== 'Em andamento' || !order.startedAt)
-  ) {
-    throw new Error('O atendimento precisa estar em andamento.')
-  }
-
-  const data = readOperations()
-  const now = new Date().toISOString()
-
-  saveOperations({
-    ...data,
-    orders: data.orders.map((item): Order => {
-      if (item.id !== id) return item
-
-      return action === 'start'
-        ? {
-            ...item,
-            status: 'Em andamento',
-            startedAt: now,
-          }
-        : {
-            ...item,
-            status: 'Concluída',
-            finishedAt: now,
-          }
-    }),
-  })
-
-  return getOrder(id)
+  return mapOrder(result)
 }

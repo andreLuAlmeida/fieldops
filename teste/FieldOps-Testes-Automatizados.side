@@ -1,0 +1,982 @@
+{
+  "id": "045d2486-b3de-4406-b63f-9fe8399c6710",
+  "version": "3.0",
+  "name": "New Project",
+  "url": "http://www.google.com",
+  "urls": [
+    "http://www.google.com"
+  ],
+  "plugins": [],
+  "suites": [
+    {
+      "id": "06830c90-c9cc-4be9-ba65-14f364b3cd8f",
+      "name": "New Suite",
+      "parallel": false,
+      "persistSession": false,
+      "tests": [
+        "bfce882a-4525-4cbc-aefa-42d14fa8b0b5"
+      ],
+      "timeout": 30000
+    }
+  ],
+  "tests": [
+    {
+      "id": "bfce882a-4525-4cbc-aefa-42d14fa8b0b5",
+      "name": "New Test",
+      "commands": [
+        {
+          "id": "2c567d0a-4403-4c71-b92b-73d7424869a5",
+          "command": "open",
+          "target": "/",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "id": "dc24f3d3-5801-4032-86bd-c5c14cc3f9fe",
+      "name": "CT001 - Cadastro de ordem de servico",
+      "commands": [
+        {
+          "id": "7742ad2b-7f1f-45e7-a1b9-413518b6ee88",
+          "command": "open",
+          "target": "http://localhost:5173/login",
+          "value": ""
+        },
+        {
+          "command": "type",
+          "target": "id=_r_0_",
+          "value": "admin@fieldops.com",
+          "insertBeforeLastCommand": false,
+          "frameLocation": "root",
+          "winHandleId": "root",
+          "id": "ead30656-6c38-4416-9dd2-6fbc65db7f84",
+          "targets": [
+            [
+              "id=_r_0_",
+              "id"
+            ],
+            [
+              "css=#\\_r_0_",
+              "css:finder"
+            ],
+            [
+              "xpath=(//input[@id='_r_0_'])[1]",
+              "xpath:attributes"
+            ],
+            [
+              "xpath=(//div[@id='root']/main/section[2]/div/form/div/div/input)[1]",
+              "xpath:idRelative"
+            ]
+          ]
+        },
+        {
+          "command": "type",
+          "target": "id=_r_1_",
+          "value": "Admin123!",
+          "insertBeforeLastCommand": false,
+          "frameLocation": "root",
+          "winHandleId": "root",
+          "id": "1598f055-f944-4d22-a72f-688bc7509e38",
+          "targets": [
+            [
+              "id=_r_1_",
+              "id"
+            ],
+            [
+              "css=#\\_r_1_",
+              "css:finder"
+            ],
+            [
+              "xpath=(//input[@id='_r_1_'])[1]",
+              "xpath:attributes"
+            ],
+            [
+              "xpath=(//div[@id='root']/main/section[2]/div/form/div[2]/div/input)[1]",
+              "xpath:idRelative"
+            ]
+          ]
+        },
+        {
+          "command": "click",
+          "target": "css=.min-h-10",
+          "value": "",
+          "insertBeforeLastCommand": false,
+          "frameLocation": "root",
+          "winHandleId": "root",
+          "id": "ce699314-d416-4ae8-9beb-80965e132ae7",
+          "targets": [
+            [
+              "css=.min-h-10",
+              "css:finder"
+            ],
+            [
+              "xpath=(//button[@type='submit' and text()='Entrar'])[1]",
+              "xpath:attributes"
+            ],
+            [
+              "xpath=(//div[@id='root']/main/section[2]/div/form/button)[1]",
+              "xpath:idRelative"
+            ],
+            [
+              "xpath=//button[contains(.,'Entrar')]",
+              "xpath:innerText"
+            ]
+          ]
+        },
+        {
+          "command": "click",
+          "target": "linkText=Ordens de serviço",
+          "value": "",
+          "insertBeforeLastCommand": false,
+          "frameLocation": "root",
+          "winHandleId": "root",
+          "id": "a625bfd6-1dd3-4212-91a2-bfb7f574269f",
+          "targets": [
+            [
+              "linkText=Ordens de serviço",
+              "linkText"
+            ],
+            [
+              "css=.flex:nth-child(6)",
+              "css:finder"
+            ],
+            [
+              "xpath=(//a[contains(text(),'Ordens de serviço')])[1]",
+              "xpath:link"
+            ],
+            [
+              "xpath=(//div[@id='root']/div/aside/nav/a[5])[1]",
+              "xpath:idRelative"
+            ],
+            [
+              "xpath=(//a[contains(@href, '/admin/ordens')])[1]",
+              "xpath:href"
+            ],
+            [
+              "xpath=//a[contains(.,'Ordens de serviço')]",
+              "xpath:innerText"
+            ]
+          ]
+        },
+        {
+          "command": "click",
+          "target": "css=.min-h-10",
+          "value": "",
+          "insertBeforeLastCommand": false,
+          "frameLocation": "root",
+          "winHandleId": "root",
+          "id": "c613c879-0de0-4d14-90b4-0c042a4ffa2f",
+          "targets": [
+            [
+              "css=.min-h-10",
+              "css:finder"
+            ],
+            [
+              "xpath=(//button[@type='button' and text()='Nova ordem'])[1]",
+              "xpath:attributes"
+            ],
+            [
+              "xpath=(//div[@id='root']/div/div/main/div/div/button)[1]",
+              "xpath:idRelative"
+            ],
+            [
+              "xpath=//button[contains(.,'Nova ordem')]",
+              "xpath:innerText"
+            ]
+          ]
+        },
+        {
+          "command": "select",
+          "target": "id=client",
+          "value": "label=Helena Batista",
+          "insertBeforeLastCommand": false,
+          "frameLocation": "root",
+          "winHandleId": "root",
+          "id": "e58cd547-726c-4f25-9624-d12b22e0b613",
+          "targets": [
+            [
+              "id=client",
+              "id"
+            ],
+            [
+              "css=#client",
+              "css:finder"
+            ],
+            [
+              "xpath=(//select[@id='client'])[1]",
+              "xpath:attributes"
+            ],
+            [
+              "xpath=(//div[@id='root']/div/div/main/div/form/section/div/div/select)[1]",
+              "xpath:idRelative"
+            ]
+          ]
+        },
+        {
+          "command": "type",
+          "target": "id=_r_2_",
+          "value": "Rua Amazonas, 300",
+          "insertBeforeLastCommand": false,
+          "frameLocation": "root",
+          "winHandleId": "root",
+          "id": "6cd487ce-1ea8-4946-9359-9969f0e7673f",
+          "targets": [
+            [
+              "id=_r_2_",
+              "id"
+            ],
+            [
+              "css=#\\_r_2_",
+              "css:finder"
+            ],
+            [
+              "xpath=(//input[@id='_r_2_'])[1]",
+              "xpath:attributes"
+            ],
+            [
+              "xpath=(//div[@id='root']/div/div/main/div/form/section/div/div[2]/div/input)[1]",
+              "xpath:idRelative"
+            ]
+          ]
+        },
+        {
+          "command": "type",
+          "target": "id=notes",
+          "value": "Teste Automatizado CT001",
+          "insertBeforeLastCommand": false,
+          "frameLocation": "root",
+          "winHandleId": "root",
+          "id": "86c5ec94-52b2-4e5a-8b12-cf0a61cc20c9",
+          "targets": [
+            [
+              "id=notes",
+              "id"
+            ],
+            [
+              "css=#notes",
+              "css:finder"
+            ],
+            [
+              "xpath=(//textarea[@id='notes'])[1]",
+              "xpath:attributes"
+            ],
+            [
+              "xpath=(//div[@id='root']/div/div/main/div/form/section/div[2]/textarea)[1]",
+              "xpath:idRelative"
+            ]
+          ]
+        },
+        {
+          "command": "click",
+          "target": "css=.border-primary",
+          "value": "",
+          "insertBeforeLastCommand": false,
+          "frameLocation": "root",
+          "winHandleId": "root",
+          "id": "5d2aaaf4-7891-4016-8680-3fe00a6d3b52",
+          "targets": [
+            [
+              "css=.border-primary",
+              "css:finder"
+            ],
+            [
+              "xpath=(//button[@type='button' and text()='Adicionar item'])[1]",
+              "xpath:attributes"
+            ],
+            [
+              "xpath=(//div[@id='root']/div/div/main/div/form/section[2]/div/button)[1]",
+              "xpath:idRelative"
+            ],
+            [
+              "xpath=//button[contains(.,'Adicionar item')]",
+              "xpath:innerText"
+            ]
+          ]
+        },
+        {
+          "command": "select",
+          "target": "id=service-0",
+          "value": "label=Manutenção preventiva",
+          "insertBeforeLastCommand": false,
+          "frameLocation": "root",
+          "winHandleId": "root",
+          "id": "69bdcf93-bcf8-4cd3-9635-968ce17c01e0",
+          "targets": [
+            [
+              "id=service-0",
+              "id"
+            ],
+            [
+              "css=#service-0",
+              "css:finder"
+            ],
+            [
+              "xpath=(//select[@id='service-0'])[1]",
+              "xpath:attributes"
+            ],
+            [
+              "xpath=(//div[@id='root']/div/div/main/div/form/section[2]/div[2]/div/select)[1]",
+              "xpath:idRelative"
+            ]
+          ]
+        },
+        {
+          "command": "sendKeys",
+          "target": "id=_r_5_",
+          "value": "${KEY_UP}",
+          "insertBeforeLastCommand": false,
+          "frameLocation": "root",
+          "winHandleId": "root",
+          "id": "1f51a2e3-21c6-48f6-bb57-3ea4d439322a",
+          "targets": [
+            [
+              "id=_r_5_",
+              "id"
+            ],
+            [
+              "css=#\\_r_5_",
+              "css:finder"
+            ],
+            [
+              "xpath=(//input[@id='_r_5_'])[1]",
+              "xpath:attributes"
+            ],
+            [
+              "xpath=(//div[@id='root']/div/div/main/div/form/section[2]/div[2]/div[2]/div/div/input)[1]",
+              "xpath:idRelative"
+            ]
+          ]
+        },
+        {
+          "command": "type",
+          "target": "id=_r_5_",
+          "value": "2",
+          "insertBeforeLastCommand": false,
+          "frameLocation": "root",
+          "winHandleId": "root",
+          "id": "26062bb1-f5b9-4026-8d9b-4eafbf7cbb48",
+          "targets": [
+            [
+              "id=_r_5_",
+              "id"
+            ],
+            [
+              "css=#\\_r_5_",
+              "css:finder"
+            ],
+            [
+              "xpath=(//input[@id='_r_5_'])[1]",
+              "xpath:attributes"
+            ],
+            [
+              "xpath=(//div[@id='root']/div/div/main/div/form/section[2]/div[2]/div[2]/div/div/input)[1]",
+              "xpath:idRelative"
+            ]
+          ]
+        },
+        {
+          "command": "sendKeys",
+          "target": "id=_r_5_",
+          "value": "${KEY_TAB}",
+          "insertBeforeLastCommand": false,
+          "frameLocation": "root",
+          "winHandleId": "root",
+          "id": "a8b96f81-c8bf-4d66-8aff-e928075d8992",
+          "targets": [
+            [
+              "id=_r_5_",
+              "id"
+            ],
+            [
+              "css=#\\_r_5_",
+              "css:finder"
+            ],
+            [
+              "xpath=(//input[@id='_r_5_'])[1]",
+              "xpath:attributes"
+            ],
+            [
+              "xpath=(//div[@id='root']/div/div/main/div/form/section[2]/div[2]/div[2]/div/div/input)[1]",
+              "xpath:idRelative"
+            ]
+          ]
+        },
+        {
+          "command": "select",
+          "target": "id=technician",
+          "value": "label=Marcos Silva",
+          "insertBeforeLastCommand": false,
+          "frameLocation": "root",
+          "winHandleId": "root",
+          "id": "a8f00bef-47c4-4a59-ade4-fc24f68a25f3",
+          "targets": [
+            [
+              "id=technician",
+              "id"
+            ],
+            [
+              "css=#technician",
+              "css:finder"
+            ],
+            [
+              "xpath=(//select[@id='technician'])[1]",
+              "xpath:attributes"
+            ],
+            [
+              "xpath=(//div[@id='root']/div/div/main/div/form/section[3]/div/div/select)[1]",
+              "xpath:idRelative"
+            ]
+          ]
+        },
+        {
+          "command": "runScript",
+          "target": "const campo = document.querySelectorAll('input[type=\"datetime-local\"]')[0]; Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(campo, '2027-01-20T09:00'); campo.dispatchEvent(new Event('input', { bubbles: true })); campo.dispatchEvent(new Event('change', { bubbles: true }));",
+          "value": "2027-01-20T09:00",
+          "id": "d7b0ddb3-b224-41b4-ab38-ab59ad9ac1a6"
+        },
+        {
+          "command": "runScript",
+          "target": "const campo = document.querySelectorAll('input[type=\"datetime-local\"]')[1]; Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(campo, '2027-01-20T11:00'); campo.dispatchEvent(new Event('input', { bubbles: true })); campo.dispatchEvent(new Event('change', { bubbles: true }));",
+          "value": "2027-01-20T11:00",
+          "id": "b1bd60c2-1f54-4bc8-bef6-722697b7fad1",
+          "comment": ""
+        },
+        {
+          "command": "click",
+          "target": "css=.hover\\3A bg-primary-hover",
+          "value": "",
+          "insertBeforeLastCommand": false,
+          "frameLocation": "root",
+          "winHandleId": "root",
+          "id": "2dee76d5-b0f9-4e26-a9e2-c75da3b26f83",
+          "targets": [
+            [
+              "css=.hover\\3A bg-primary-hover",
+              "css:finder"
+            ],
+            [
+              "xpath=(//button[@type='submit' and text()='Cadastrar ordem'])[1]",
+              "xpath:attributes"
+            ],
+            [
+              "xpath=(//div[@id='root']/div/div/main/div/form/div/button[2])[1]",
+              "xpath:idRelative"
+            ],
+            [
+              "xpath=//button[contains(.,'Cadastrar ordem')]",
+              "xpath:innerText"
+            ]
+          ]
+        },
+        {
+          "command": "assertText",
+          "target": "xpath=//*[normalize-space(text())='Ordem de serviço cadastrada com sucesso!']",
+          "value": "Ordem de serviço cadastrada com sucesso!",
+          "insertBeforeLastCommand": false,
+          "frameLocation": "root",
+          "winHandleId": "root",
+          "id": "462f4a61-39da-4eab-9184-a4038d982ce0",
+          "targets": [
+            [
+              "window.scrollTo(0,0)",
+              ""
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e7013bb2-da3a-464f-9398-db02052aabfe",
+      "name": "CT002 - Alterar endereço",
+      "commands": [
+        {
+          "id": "0e6ab7ae-dddd-4b1d-b5b0-d12eea5910f0",
+          "command": "open",
+          "target": "http://localhost:5173/login",
+          "value": ""
+        },
+        {
+          "command": "type",
+          "target": "id=_r_0_",
+          "value": "admin@fieldops.com",
+          "insertBeforeLastCommand": false,
+          "frameLocation": "root",
+          "winHandleId": "root",
+          "id": "9a552b29-b981-4fb4-9dab-b0fcfcdfd882",
+          "targets": [
+            [
+              "id=_r_0_",
+              "id"
+            ],
+            [
+              "css=#\\_r_0_",
+              "css:finder"
+            ],
+            [
+              "xpath=(//input[@id='_r_0_'])[1]",
+              "xpath:attributes"
+            ],
+            [
+              "xpath=(//div[@id='root']/main/section[2]/div/form/div/div/input)[1]",
+              "xpath:idRelative"
+            ]
+          ]
+        },
+        {
+          "command": "type",
+          "target": "id=_r_1_",
+          "value": "Admin123!",
+          "insertBeforeLastCommand": false,
+          "frameLocation": "root",
+          "winHandleId": "root",
+          "id": "89dd2dae-60ec-4c27-a099-553abe92eb60",
+          "targets": [
+            [
+              "id=_r_1_",
+              "id"
+            ],
+            [
+              "css=#\\_r_1_",
+              "css:finder"
+            ],
+            [
+              "xpath=(//input[@id='_r_1_'])[1]",
+              "xpath:attributes"
+            ],
+            [
+              "xpath=(//div[@id='root']/main/section[2]/div/form/div[2]/div/input)[1]",
+              "xpath:idRelative"
+            ]
+          ]
+        },
+        {
+          "command": "sendKeys",
+          "target": "id=_r_1_",
+          "value": "${KEY_ENTER}",
+          "insertBeforeLastCommand": false,
+          "frameLocation": "root",
+          "winHandleId": "root",
+          "id": "98bf7acc-fede-4474-b4ec-14e3083482b1",
+          "targets": [
+            [
+              "id=_r_1_",
+              "id"
+            ],
+            [
+              "css=#\\_r_1_",
+              "css:finder"
+            ],
+            [
+              "xpath=(//input[@id='_r_1_'])[1]",
+              "xpath:attributes"
+            ],
+            [
+              "xpath=(//div[@id='root']/main/section[2]/div/form/div[2]/div/input)[1]",
+              "xpath:idRelative"
+            ]
+          ]
+        },
+        {
+          "command": "click",
+          "target": "linkText=Ordens de serviço",
+          "value": "",
+          "insertBeforeLastCommand": false,
+          "frameLocation": "root",
+          "winHandleId": "root",
+          "id": "f2e8845d-f8b7-42d1-80c0-cdd86983ef25",
+          "targets": [
+            [
+              "linkText=Ordens de serviço",
+              "linkText"
+            ],
+            [
+              "css=.flex:nth-child(6)",
+              "css:finder"
+            ],
+            [
+              "xpath=(//a[contains(text(),'Ordens de serviço')])[1]",
+              "xpath:link"
+            ],
+            [
+              "xpath=(//div[@id='root']/div/aside/nav/a[5])[1]",
+              "xpath:idRelative"
+            ],
+            [
+              "xpath=(//a[contains(@href, '/admin/ordens')])[1]",
+              "xpath:href"
+            ],
+            [
+              "xpath=//a[contains(.,'Ordens de serviço')]",
+              "xpath:innerText"
+            ]
+          ]
+        },
+        {
+          "command": "click",
+          "target": "css=.hover\\3A bg-gray-50:nth-child(1) .rounded-lg",
+          "value": "",
+          "insertBeforeLastCommand": false,
+          "frameLocation": "root",
+          "winHandleId": "root",
+          "id": "888aa0aa-eb74-4ee6-9e6a-eb7433f69fa7",
+          "targets": [
+            [
+              "css=.hover\\3A bg-gray-50:nth-child(1) .rounded-lg",
+              "css:finder"
+            ],
+            [
+              "xpath=(//div[@id='root']/div/div/main/div/section/div[2]/table/tbody/tr/td[6]/button)[1]",
+              "xpath:idRelative"
+            ]
+          ]
+        },
+        {
+          "command": "click",
+          "target": "css=.hover\\3A bg-primary-hover",
+          "value": "",
+          "insertBeforeLastCommand": false,
+          "frameLocation": "root",
+          "winHandleId": "root",
+          "id": "e3f4754f-2e77-4e01-8796-01f761f9ee8d",
+          "targets": [
+            [
+              "css=.hover\\3A bg-primary-hover",
+              "css:finder"
+            ],
+            [
+              "xpath=(//button[@type='button' and text()='Editar ordem'])[1]",
+              "xpath:attributes"
+            ],
+            [
+              "xpath=(//div[@id='root']/div/div/main/div/div[2]/button[2])[1]",
+              "xpath:idRelative"
+            ],
+            [
+              "xpath=//button[contains(.,'Editar ordem')]",
+              "xpath:innerText"
+            ]
+          ]
+        },
+        {
+          "command": "runScript",
+          "target": "window.scrollTo(0,0)",
+          "value": "",
+          "insertBeforeLastCommand": false,
+          "frameLocation": "root",
+          "winHandleId": "root",
+          "id": "947b19f0-ef59-4e29-8edf-4715702b787d",
+          "targets": [
+            [
+              "window.scrollTo(0,0)",
+              ""
+            ]
+          ]
+        },
+        {
+          "command": "type",
+          "target": "id=_r_2_",
+          "value": "Rua Chile, 568",
+          "insertBeforeLastCommand": false,
+          "frameLocation": "root",
+          "winHandleId": "root",
+          "id": "f1008d05-66ed-45bb-9abc-020b5ebf8089",
+          "targets": [
+            [
+              "id=_r_2_",
+              "id"
+            ],
+            [
+              "css=#\\_r_2_",
+              "css:finder"
+            ],
+            [
+              "xpath=(//input[@id='_r_2_'])[1]",
+              "xpath:attributes"
+            ],
+            [
+              "xpath=(//div[@id='root']/div/div/main/div/form/section/div/div[2]/div/input)[1]",
+              "xpath:idRelative"
+            ]
+          ]
+        },
+        {
+          "command": "type",
+          "target": "id=notes",
+          "value": "Teste automatizado CT002",
+          "insertBeforeLastCommand": false,
+          "frameLocation": "root",
+          "winHandleId": "root",
+          "id": "f2872462-f0dc-4493-9567-aa63a4c5ff7b",
+          "targets": [
+            [
+              "id=notes",
+              "id"
+            ],
+            [
+              "css=#notes",
+              "css:finder"
+            ],
+            [
+              "xpath=(//textarea[@id='notes'])[1]",
+              "xpath:attributes"
+            ],
+            [
+              "xpath=(//div[@id='root']/div/div/main/div/form/section/div[2]/textarea)[1]",
+              "xpath:idRelative"
+            ]
+          ]
+        },
+        {
+          "command": "click",
+          "target": "css=.hover\\3A bg-primary-hover",
+          "value": "",
+          "insertBeforeLastCommand": false,
+          "frameLocation": "root",
+          "winHandleId": "root",
+          "id": "26138bf8-0c10-40de-a572-196b72028efb",
+          "targets": [
+            [
+              "css=.hover\\3A bg-primary-hover",
+              "css:finder"
+            ],
+            [
+              "xpath=(//button[@type='submit' and text()='Salvar alterações'])[1]",
+              "xpath:attributes"
+            ],
+            [
+              "xpath=(//div[@id='root']/div/div/main/div/form/div/button[2])[1]",
+              "xpath:idRelative"
+            ],
+            [
+              "xpath=//button[contains(.,'Salvar alterações')]",
+              "xpath:innerText"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "4c95b90f-c8ec-425c-b4d0-afe0ffebee7e",
+      "name": "CT003 - Excluir ordem",
+      "commands": [
+        {
+          "id": "3380e077-b089-43dc-967b-3cfc418cba30",
+          "command": "open",
+          "target": "http://localhost:5173/login",
+          "value": ""
+        },
+        {
+          "command": "type",
+          "target": "id=_r_0_",
+          "value": "admin@fieldops.com",
+          "insertBeforeLastCommand": false,
+          "frameLocation": "root",
+          "winHandleId": "root",
+          "id": "89a965e0-db60-4249-b34f-e088a3db553d",
+          "targets": [
+            [
+              "id=_r_0_",
+              "id"
+            ],
+            [
+              "css=#\\_r_0_",
+              "css:finder"
+            ],
+            [
+              "xpath=(//input[@id='_r_0_'])[1]",
+              "xpath:attributes"
+            ],
+            [
+              "xpath=(//div[@id='root']/main/section[2]/div/form/div/div/input)[1]",
+              "xpath:idRelative"
+            ]
+          ]
+        },
+        {
+          "command": "type",
+          "target": "id=_r_1_",
+          "value": "Admin123!",
+          "insertBeforeLastCommand": false,
+          "frameLocation": "root",
+          "winHandleId": "root",
+          "id": "257493e3-a3c8-4157-8bc2-7192a7c612fb",
+          "targets": [
+            [
+              "id=_r_1_",
+              "id"
+            ],
+            [
+              "css=#\\_r_1_",
+              "css:finder"
+            ],
+            [
+              "xpath=(//input[@id='_r_1_'])[1]",
+              "xpath:attributes"
+            ],
+            [
+              "xpath=(//div[@id='root']/main/section[2]/div/form/div[2]/div/input)[1]",
+              "xpath:idRelative"
+            ]
+          ]
+        },
+        {
+          "command": "click",
+          "target": "css=.min-h-10",
+          "value": "",
+          "insertBeforeLastCommand": false,
+          "frameLocation": "root",
+          "winHandleId": "root",
+          "id": "eec5614d-9958-4f0c-ac88-55e988c1895e",
+          "targets": [
+            [
+              "css=.min-h-10",
+              "css:finder"
+            ],
+            [
+              "xpath=(//button[@type='submit' and text()='Entrar'])[1]",
+              "xpath:attributes"
+            ],
+            [
+              "xpath=(//div[@id='root']/main/section[2]/div/form/button)[1]",
+              "xpath:idRelative"
+            ],
+            [
+              "xpath=//button[contains(.,'Entrar')]",
+              "xpath:innerText"
+            ]
+          ]
+        },
+        {
+          "command": "click",
+          "target": "linkText=Ordens de serviço",
+          "value": "",
+          "insertBeforeLastCommand": false,
+          "frameLocation": "root",
+          "winHandleId": "root",
+          "id": "e3704833-65a1-4608-abbe-18538a10aecc",
+          "targets": [
+            [
+              "linkText=Ordens de serviço",
+              "linkText"
+            ],
+            [
+              "css=.flex:nth-child(6)",
+              "css:finder"
+            ],
+            [
+              "xpath=(//a[contains(text(),'Ordens de serviço')])[1]",
+              "xpath:link"
+            ],
+            [
+              "xpath=(//div[@id='root']/div/aside/nav/a[5])[1]",
+              "xpath:idRelative"
+            ],
+            [
+              "xpath=(//a[contains(@href, '/admin/ordens')])[1]",
+              "xpath:href"
+            ],
+            [
+              "xpath=//a[contains(.,'Ordens de serviço')]",
+              "xpath:innerText"
+            ]
+          ]
+        },
+        {
+          "command": "click",
+          "target": "css=.hover\\3A bg-gray-50:nth-child(1) .rounded-lg",
+          "value": "",
+          "insertBeforeLastCommand": false,
+          "frameLocation": "root",
+          "winHandleId": "root",
+          "id": "247fac2d-dda5-499b-9102-557b4c2791d2",
+          "targets": [
+            [
+              "css=.hover\\3A bg-gray-50:nth-child(1) .rounded-lg",
+              "css:finder"
+            ],
+            [
+              "xpath=(//div[@id='root']/div/div/main/div/section/div[2]/table/tbody/tr/td[6]/button)[1]",
+              "xpath:idRelative"
+            ]
+          ]
+        },
+        {
+          "command": "click",
+          "target": "css=.bg-danger",
+          "value": "",
+          "insertBeforeLastCommand": false,
+          "frameLocation": "root",
+          "winHandleId": "root",
+          "id": "4e999add-5c80-483c-8cec-fc89d991885b",
+          "targets": [
+            [
+              "css=.bg-danger",
+              "css:finder"
+            ],
+            [
+              "xpath=(//button[@type='button' and text()='Excluir ordem'])[1]",
+              "xpath:attributes"
+            ],
+            [
+              "xpath=(//div[@id='root']/div/div/main/div/div[2]/button)[1]",
+              "xpath:idRelative"
+            ],
+            [
+              "xpath=//button[contains(.,'Excluir ordem')]",
+              "xpath:innerText"
+            ]
+          ]
+        },
+        {
+          "command": "click",
+          "target": "css=.bg-danger:nth-child(2)",
+          "value": "",
+          "insertBeforeLastCommand": false,
+          "frameLocation": "root",
+          "winHandleId": "root",
+          "id": "c03717b4-add0-4bf6-8a92-ca12e792f251",
+          "targets": [
+            [
+              "css=.bg-danger:nth-child(2)",
+              "css:finder"
+            ],
+            [
+              "xpath=(//button[@type='button' and text()='Confirmar exclusão'])[1]",
+              "xpath:attributes"
+            ],
+            [
+              "xpath=(//div[@id='root']/div/div/main/div/dialog/div[2]/button[2])[1]",
+              "xpath:idRelative"
+            ],
+            [
+              "xpath=//button[contains(.,'Confirmar exclusão')]",
+              "xpath:innerText"
+            ]
+          ]
+        },
+        {
+          "command": "//runScript",
+          "target": "window.scrollTo(0,0)",
+          "value": "",
+          "insertBeforeLastCommand": false,
+          "frameLocation": "root",
+          "winHandleId": "root",
+          "id": "d9ff65be-2933-4950-95c5-5db82c150d28",
+          "targets": [
+            [
+              "window.scrollTo(0,0)",
+              ""
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "snapshot": {
+    "dependencies": {},
+    "tests": [],
+    "jest": {
+      "extraGlobals": []
+    }
+  }
+}

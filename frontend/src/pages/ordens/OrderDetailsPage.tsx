@@ -1,5 +1,5 @@
 import { useFlashSuccess } from '../../hooks/useFlashSuccess'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   Link, useNavigate, useParams,
 } from 'react-router-dom'
@@ -25,6 +25,9 @@ import {
 
 import type { OrderDetails } from '../../types/order'
 
+// Responsável pela consulta, exclusão
+// e execução das ordens de serviço.
+
 function OrderView({ initial }: { initial: OrderDetails }) {
   const { user } = useAuth()
   const flashSuccess = useFlashSuccess()
@@ -36,39 +39,60 @@ function OrderView({ initial }: { initial: OrderDetails }) {
   const [success, setSuccess] = useState<string>(
     flashSuccess,
   )
+  const [busy, setBusy] = useState(false)
 
   const admin = user?.role === 'ADMIN'
   const base = admin ? '/admin/ordens' : '/tecnico/ordens'
 
-  function handleDelete() {
+  async function handleDelete() {
+    if (busy) return
+  
+    setBusy(true)
+  
     try {
-      deleteOrder(order.id)
-
+      await deleteOrder(order.id)
+    
       navigate(base, {
         replace: true,
-        state: { success: 'Ordem de serviço excluída com sucesso!' },
+        state: {
+          success: 'Ordem de serviço excluída com sucesso!',
+        },
       })
     } catch (error) {
-      setError(error instanceof Error ? error.message : 'Falha na exclusão.')
+      setError(
+        error instanceof Error
+          ? error.message
+          : 'Falha na exclusão.',
+      )
+    
       setSuccess('')
       setConfirming(false)
+    } finally {
+      setBusy(false)
     }
   }
-
-  function handleExecution(action: 'start' | 'finish') {
+  
+  async function handleExecution(action: 'start' | 'finish') {
+    if (busy) return
+  
+    setBusy(true)
     setError('')
     setSuccess('')
-
+  
     try {
-      setOrder(executeOrder(order.id, action))
-
+      setOrder(await executeOrder(order.id, action))
+    
       setSuccess(action === 'start'
         ? 'Atendimento iniciado com sucesso!'
         : 'Atendimento concluído com sucesso!')
     } catch (error) {
       setError(
-        error instanceof Error ? error.message : 'Falha na operação.',
+        error instanceof Error
+          ? error.message
+          : 'Falha na operação.',
       )
+    } finally {
+      setBusy(false)
     }
   }
 
@@ -203,11 +227,11 @@ function OrderView({ initial }: { initial: OrderDetails }) {
       {admin && order.status === 'Agendada' && (
         <div className="flex flex-wrap justify-end gap-3">
           <Button variant="danger" icon={<Trash2 size={18} />}
-            onClick={() => setConfirming(true)}>
+            onClick={() => setConfirming(true)} disabled={busy}>
             Excluir ordem
           </Button>
           <Button icon={<Pencil size={18} />}
-            onClick={() => navigate(`${base}/${order.id}/editar`)}>
+            onClick={() => navigate(`${base}/${order.id}/editar`)} disabled={busy}>
             Editar ordem
           </Button>
         </div>
@@ -215,14 +239,14 @@ function OrderView({ initial }: { initial: OrderDetails }) {
 
       {!admin && order.status === 'Agendada' && (
         <Button className="w-full" icon={<PlayCircle size={20} />}
-          onClick={() => handleExecution('start')}>
+          onClick={() => handleExecution('start')} disabled={busy}>
           Iniciar atendimento
         </Button>
       )}
 
       {!admin && order.status === 'Em andamento' && (
         <Button className="w-full" icon={<CircleCheck size={20} />}
-          onClick={() => handleExecution('finish')}>
+          onClick={() => handleExecution('finish')} disabled={busy}>
           Concluir atendimento
         </Button>
       )}
@@ -249,19 +273,57 @@ function OrderView({ initial }: { initial: OrderDetails }) {
 
 export function OrderDetailsPage() {
   const { id } = useParams()
+  const { user } = useAuth()
 
-  let order: OrderDetails
+  const [order, setOrder] =
+    useState<OrderDetails | null>(null)
 
-  try {
-    order = getOrder(id ?? '')
-  } catch {
+  const [loading, setLoading] = useState(true)
+  const [message, setMessage] = useState('')
+
+  useEffect(() => {
+    let active = true
+
+    getOrder(id ?? '')
+      .then(data => {
+        if (active) {
+          setOrder(data)
+          setMessage('')
+        }
+      })
+      .catch(error => {
+        if (active) {
+          setOrder(null)
+          setMessage(error.message)
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+
+    return () => {
+      active = false
+    }
+  }, [id])
+
+  if (loading) {
+    return <p>Carregando ordem...</p>
+  }
+
+  if (!order || order.id !== id || message) {
     return (
       <div className="space-y-4">
         <Feedback
           type="error"
-          message="Ordem de serviço não encontrada ou acesso não autorizado."
+          message={message || 'Ordem não encontrada.'}
         />
-        <Link to="/admin/ordens" className="text-primary">
+
+        <Link
+          to={user?.role === 'ADMIN'
+            ? '/admin/ordens'
+            : '/tecnico/ordens'}
+          className="text-primary"
+        >
           Voltar
         </Link>
       </div>
